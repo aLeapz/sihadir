@@ -1,0 +1,29 @@
+{
+  "name": "sihadir-app",
+  "version": "1.0.0",
+  "description": "SIHADIR — Smart Integrated Hybrid Attendance & Digital Identity Recognition (Node.js, Express, MySQL, Face-API.js)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "multer": "^1.4.5-lts.1",
+    "mysql2": "^3.9.8",
+    "xlsx": "^0.18.5"
+  },
+  "keywords": [
+    "sihadir",
+    "absensi",
+    "qr-scanner",
+    "geofencing",
+    "face-recognition",
+    "nodejs",
+    "mysql"
+  ],
+  "author": "Kelompok 6 PPPTIK IF703 — Universitas Siber Asia",
+  "license": "MIT"
+}
