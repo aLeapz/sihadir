@@ -1,0 +1,651 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101B35">
+    <title>SIHADIR - Smart Attendance System</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --navy: #101B35;
+            --navy-light: #18294A;
+            --blue: #3978F6;
+            --blue-light: #EAF1FF;
+            --text: #17243C;
+            --muted: #8490A5;
+            --white: #FFFFFF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #F3F6FC;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 35px;
+            color: var(--text);
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 1120px;
+            min-height: 650px;
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            background: white;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 25px 80px rgba(21, 39, 76, 0.12);
+        }
+
+        /* LEFT PANEL */
+
+        .brand-panel {
+            background:
+                radial-gradient(circle at 85% 15%, rgba(69, 126, 255, 0.25), transparent 30%),
+                linear-gradient(145deg, #101B35, #172C52 65%, #203F73);
+            color: white;
+            padding: 55px 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .brand-panel::before {
+            content: "";
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 50%;
+            right: -160px;
+            bottom: -120px;
+        }
+
+        .brand-panel::after {
+            content: "";
+            position: absolute;
+            width: 230px;
+            height: 230px;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 50%;
+            right: -100px;
+            bottom: -60px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: var(--blue);
+            display: grid;
+            place-items: center;
+            font-size: 23px;
+            font-weight: 800;
+            box-shadow: 0 8px 25px rgba(57,120,246,0.3);
+        }
+
+        .brand-name {
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .brand-subtitle {
+            font-size: 10px;
+            color: #B6C5E0;
+            letter-spacing: 1.5px;
+            margin-top: 3px;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            margin-top: 50px;
+        }
+
+        .hero-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.09);
+            border: 1px solid rgba(255,255,255,0.13);
+            padding: 9px 15px;
+            border-radius: 30px;
+            font-size: 11px;
+            color: #C8D8F5;
+            margin-bottom: 28px;
+        }
+
+        .hero-label span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #53D9AE;
+        }
+
+        .hero-content h1 {
+            font-size: clamp(30px, 3.5vw, 43px);
+            line-height: 1.25;
+            letter-spacing: -1.5px;
+            margin-bottom: 20px;
+        }
+
+        .hero-content h1 strong {
+            color: #75A6FF;
+        }
+
+        .hero-content p {
+            color: #B7C5DD;
+            font-size: 13px;
+            line-height: 1.9;
+            max-width: 390px;
+        }
+
+        /* ATTENDANCE CARD */
+
+        .attendance-card {
+            position: relative;
+            z-index: 1;
+            margin-top: 38px;
+            background: rgba(255,255,255,0.09);
+            border: 1px solid rgba(255,255,255,0.15);
+            backdrop-filter: blur(12px);
+            border-radius: 18px;
+            padding: 23px;
+            max-width: 370px;
+        }
+
+        .attendance-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .attendance-title {
+            font-size: 12px;
+            color: #DCE7F9;
+            font-weight: 600;
+        }
+
+        .live-badge {
+            font-size: 9px;
+            background: rgba(83,217,174,0.15);
+            color: #65E4BC;
+            padding: 6px 10px;
+            border-radius: 20px;
+        }
+
+        .attendance-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .attendance-info h2 {
+            font-size: 29px;
+            letter-spacing: -1px;
+        }
+
+        .attendance-info p {
+            font-size: 10px;
+            color: #AEBFDA;
+            margin-top: 5px;
+        }
+
+        .attendance-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 15px;
+            background: rgba(57,120,246,0.25);
+            display: grid;
+            place-items: center;
+            font-size: 25px;
+        }
+
+        .brand-footer {
+            position: relative;
+            z-index: 1;
+            color: #91A4C3;
+            font-size: 10px;
+            margin-top: 45px;
+        }
+
+        /* RIGHT PANEL */
+
+        .form-panel {
+            padding: 65px 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .welcome {
+            margin-bottom: 38px;
+        }
+
+        .welcome .small-label {
+            color: var(--blue);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin-bottom: 13px;
+        }
+
+        .welcome h2 {
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            border: 1px solid #E3E9F2;
+            border-radius: 11px;
+            padding: 0 15px;
+            height: 52px;
+            transition: 0.25s;
+            background: #FBFCFE;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 4px rgba(57,120,246,0.08);
+        }
+
+        .input-icon {
+            font-size: 17px;
+            margin-right: 12px;
+            color: #8D9AB0;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 12px;
+            color: var(--text);
+        }
+
+        .input-wrapper input::placeholder {
+            color: #AAB4C4;
+        }
+
+        .password-toggle {
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 11px;
+            color: var(--blue);
+            font-weight: 700;
+        }
+
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 5px 0 28px;
+            font-size: 11px;
+        }
+
+        .remember {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: #78859A;
+        }
+
+        .remember input {
+            accent-color: var(--blue);
+        }
+
+        .forgot {
+            color: var(--blue);
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .login-button {
+            width: 100%;
+            height: 53px;
+            border: none;
+            border-radius: 11px;
+            background: linear-gradient(100deg, #3978F6, #2762DC);
+            color: white;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 9px 20px rgba(57,120,246,0.2);
+            transition: 0.25s;
+        }
+
+        .login-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(57,120,246,0.3);
+        }
+
+        .login-button:active {
+            transform: scale(0.99);
+        }
+
+        .notice {
+            display: none;
+            margin-top: 15px;
+            padding: 12px;
+            background: #FFF6E5;
+            color: #986414;
+            border-radius: 9px;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .form-footer {
+            margin-top: 45px;
+            text-align: center;
+            color: #A0AABD;
+            font-size: 10px;
+            line-height: 1.8;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 850px) {
+            body {
+                padding: 20px;
+            }
+
+            .login-container {
+                grid-template-columns: 1fr;
+                max-width: 520px;
+            }
+
+            .brand-panel {
+                min-height: 380px;
+                padding: 35px;
+            }
+
+            .hero-content {
+                margin-top: 35px;
+            }
+
+            .hero-content h1 {
+                font-size: 32px;
+            }
+
+            .attendance-card {
+                display: none;
+            }
+
+            .brand-footer {
+                margin-top: 35px;
+            }
+
+            .form-panel {
+                padding: 45px 35px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            body {
+                padding: 10px;
+            }
+
+            .brand-panel {
+                min-height: 330px;
+                padding: 28px;
+            }
+
+            .form-panel {
+                padding: 35px 25px;
+            }
+
+            .welcome h2 {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="login-container">
+
+        <!-- BRAND PANEL -->
+        <section class="brand-panel">
+
+            <div class="brand">
+                <div class="brand-icon">S</div>
+
+                <div>
+                    <div class="brand-name">SIHADIR</div>
+                    <div class="brand-subtitle">
+                        SMART ATTENDANCE SYSTEM
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-content">
+
+                <div class="hero-label">
+                    <span></span>
+                    SMART INTEGRATED SYSTEM
+                </div>
+
+                <h1>
+                    Kehadiran Lebih Mudah,
+                    <strong>Aktivitas Lebih Terpantau.</strong>
+                </h1>
+
+                <p>
+                    Sistem presensi digital terintegrasi untuk
+                    membantu pengelolaan kehadiran, identitas,
+                    dan aktivitas secara lebih efektif.
+                </p>
+
+                <div class="attendance-card">
+
+                    <div class="attendance-top">
+                        <span class="attendance-title">
+                            SIHADIR OVERVIEW
+                        </span>
+
+                        <span class="live-badge">
+                            ● SYSTEM READY
+                        </span>
+                    </div>
+
+                    <div class="attendance-info">
+                        <div>
+                            <h2>Smart.</h2>
+                            <p>Integrated Digital Attendance</p>
+                        </div>
+
+                        <div class="attendance-icon">
+                            ◷
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="brand-footer">
+                © 2026 SIHADIR. Smart Integrated Hybrid Attendance.
+            </div>
+
+        </section>
+
+        <!-- LOGIN FORM -->
+        <section class="form-panel">
+
+            <div class="welcome">
+                <div class="small-label">
+                    WELCOME BACK
+                </div>
+
+                <h2>Selamat Datang!</h2>
+
+                <p>
+                    Silakan masuk menggunakan akun Anda
+                    untuk melanjutkan ke sistem SIHADIR.
+                </p>
+            </div>
+
+            <form id="loginForm">
+
+                <div class="form-group">
+                    <label for="identity">
+                        Username / Email
+                    </label>
+
+                    <div class="input-wrapper">
+                        <span class="input-icon">♙</span>
+
+                        <input
+                            type="text"
+                            id="identity"
+                            placeholder="Masukkan username atau email"
+                            autocomplete="username"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">
+                        Password
+                    </label>
+
+                    <div class="input-wrapper">
+                        <span class="input-icon">♙</span>
+
+                        <input
+                            type="password"
+                            id="password"
+                            placeholder="Masukkan password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            id="togglePassword"
+                        >
+                            Lihat
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-options">
+                    <label class="remember">
+                        <input type="checkbox" id="remember">
+                        Ingat saya
+                    </label>
+
+                    <a href="#" class="forgot" id="forgotLink">
+                        Lupa password?
+                    </a>
+                </div>
+
+                <button type="submit" class="login-button">
+                    Masuk ke SIHADIR →
+                </button>
+
+                <div class="notice" id="notice" role="status">
+                    Tampilan login berhasil dibuat.
+                    Autentikasi akan dihubungkan dengan backend SIHADIR.
+                </div>
+
+            </form>
+
+            <div class="form-footer">
+                SIHADIR - Smart Integrated Hybrid Attendance
+                <br>
+                Digital Identity Recognition System
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        // Show / Hide Password
+        const passwordInput = document.getElementById('password');
+        const togglePassword = document.getElementById('togglePassword');
+
+        togglePassword.addEventListener('click', function () {
+            const isPassword = passwordInput.type === 'password';
+
+            passwordInput.type = isPassword ? 'text' : 'password';
+            this.textContent = isPassword ? 'Sembunyikan' : 'Lihat';
+        });
+
+        // Prototype login: belum terhubung ke API autentikasi
+        const loginForm = document.getElementById('loginForm');
+        const notice = document.getElementById('notice');
+
+        loginForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            notice.style.display = 'block';
+            notice.textContent =
+                'Form berhasil diuji. Autentikasi akun akan diintegrasikan dengan backend SIHADIR.';
+        });
+
+        // Forgot password sementara
+        document.getElementById('forgotLink').addEventListener('click', function (event) {
+            event.preventDefault();
+            notice.style.display = 'block';
+            notice.textContent =
+                'Fitur pemulihan password akan diintegrasikan setelah API backend diperiksa.';
+        });
+    </script>
+
+</body>
+</html>
