@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cetak Kartu Depan - SIHADIR</title>
+    <link rel="icon" type="image/png" href="/assets/logo-sihadir.png">
+    <link rel="apple-touch-icon" href="/assets/logo-sihadir.png">
+
+    <!-- Dependencies -->
+    <script src="/gas-bridge.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Header Bar -->
+    <header class="bg-slate-950 border-b border-slate-800 px-6 py-3.5 flex justify-between items-center shadow-lg">
+        <div class="flex items-center gap-3">
+            <div
+                class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white font-bold shadow-lg shadow-blue-600/30">
+                <i class="fas fa-id-card text-lg"></i>
+            </div>
+            <div>
+                <h1 class="text-sm font-bold text-white tracking-wide">Desain Layout Kartu Depan (jsPDF)</h1>
+                <p class="text-xs text-slate-400">SIHADIR • Pilihan 3 Desain: Watersplash, Clean Design &
+                    Minimalist Design</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="cetak_kartu_belakang.html"
+                class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition border border-slate-700">
+                <i class="fas fa-arrow-right"></i> Buka Kartu Belakang
+            </a>
+            <button onclick="renderKartuDepanPDF()"
+                class="px-4 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-blue-600/30 transition active:scale-95">
+                <i class="fas fa-sync-alt"></i> Refresh PDF
+            </button>
+            <button onclick="downloadKartuDepanPDF()"
+                class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-emerald-600/30 transition active:scale-95">
+                <i class="fas fa-download"></i> Download PDF
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 flex flex-col lg:flex-row gap-5 p-4 md:p-6 max-w-[1700px] mx-auto w-full items-start">
+
+        <!-- Left Panel: Pengaturan Desain & Dummy Data -->
+        <div
+            class="w-full lg:w-96 bg-slate-950/80 rounded-2xl p-5 shadow-xl border border-slate-800 flex flex-col gap-4 text-xs">
+
+            <div class="border-b border-slate-800 pb-3">
+                <h2 class="font-bold text-white text-sm flex items-center gap-2">
+                    <i class="fas fa-palette text-blue-400"></i> Pilihan Desain Kartu Depan
+                </h2>
+                <p class="text-slate-400 text-[11px] mt-1">Pilih salah satu dari 3 desain kartu depan:</p>
+            </div>
+
+            <!-- Dropdown Pilihan Desain Utama -->
+            <div class="space-y-3 bg-slate-900/90 p-3.5 rounded-xl border border-slate-800">
+                <div>
+                    <label class="block font-bold text-blue-400 mb-1.5 flex items-center gap-1.5 text-xs">
+                        <i class="fas fa-layer-group"></i> Template Desain Kartu:
+                    </label>
+                    <select id="desainKartu"
+                        class="w-full bg-slate-800 border-2 border-blue-500/60 rounded-lg px-3 py-2 text-white text-xs font-semibold focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                        onchange="onDesainChange()">
+                        <option value="clean" selected>1. Clean Design (Soft Blue Curves + QR Card)</option>
+                        <option value="watersplash">2. Watersplash (Watercolor Splash + QR Card)</option>
+                        <option value="minimalist">3. Minimalist Design (Banner Biru + Full Photo)</option>
+                    </select>
+                </div>
+
+                <div id="desainBadgeInfo"
+                    class="bg-blue-950/40 border border-blue-800/60 rounded-lg p-2.5 text-[11px] text-blue-200">
+                    <span class="font-bold block text-blue-300 mb-0.5" id="desainTitleInfo">🌊 Desain 1: Clean
+                        Design</span>
+                    <span id="desainDescInfo">Latar gradasi putih-kebiruan lembut dengan aksen kurva gelombang biru muda
+                        pastel, pas foto berbingkai rapi, nama & NISN tengah, serta panel QR Card di bawah.</span>
+                </div>
+            </div>
+
+            <!-- Header Info Sekolah -->
+            <div class="space-y-2 bg-slate-900/90 p-3.5 rounded-xl border border-slate-800">
+                <label class="block font-bold text-slate-200 text-xs flex items-center gap-1.5">
+                    <i class="fas fa-school text-slate-400"></i> Header Sekolah:
+                </label>
+                <div>
+                    <span class="text-slate-400 block text-[11px] mb-0.5">Nama SMK:</span>
+                    <input type="text" id="headerNamaSmk" value="SIHADIR"
+                        class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-bold text-xs"
+                        oninput="renderKartuDepanPDF()">
+                </div>
+                <div>
+                    <span class="text-slate-400 block text-[11px] mb-0.5">Alamat Baris 1:</span>
+                    <input type="text" id="headerAlamat1" value="Jl. Melati No.24 13, RT.13/RW.10, Cilandak Bar."
+                        class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white text-xs"
+                        oninput="renderKartuDepanPDF()">
+                </div>
+                <div>
+                    <span class="text-slate-400 block text-[11px] mb-0.5">Alamat Baris 2:</span>
+                    <input type="text" id="headerAlamat2" value="Kec. Cilandak, Kota Jakarta Selatan, DKI Jakarta 12430"
+                        class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white text-xs"
+                        oninput="renderKartuDepanPDF()">
+                </div>
+            </div>
+
+            <!-- Data Siswa (Dummy) -->
+            <div
+                class="space-y-2.5 bg-slate-900/90 p-3.5 rounded-xl border border-slate-800 overflow-y-auto max-h-[320px]">
+                <label class="block font-bold text-slate-200 text-xs flex items-center gap-1.5">
+                    <i class="fas fa-user-graduate text-slate-400"></i> Data Dummy Siswa (Sesuai Referensi):
+                </label>
+
+                <!-- Siswa 1 -->
+                <div class="bg-slate-950/60 p-2.5 rounded-lg border border-slate-800/80 space-y-1.5">
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-blue-300 text-[11px]">Siswa 1 (Contoh Watersplash)</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block text-[10px]">Nama:</span>
+                        <input type="text" id="nama1" value="LESTI KEJORA"
+                            class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white font-bold text-xs"
+                            oninput="renderKartuDepanPDF()">
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div>
+                            <span class="text-slate-400 block text-[10px]">NISN:</span>
+                            <input type="text" id="nisn1" value="0061234567"
+                                class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white font-mono text-xs"
+                                oninput="renderKartuDepanPDF()">
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-[10px]">Kelas:</span>
+                            <input type="text" id="kelas1" value="XII RPL 1"
+                                class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white text-xs"
+                                oninput="renderKartuDepanPDF()">
+                        </div>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block text-[10px]">Foto URL:</span>
+                        <input type="text" id="foto1"
+                            value="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=80"
+                            class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white text-[10px]"
+                            oninput="renderKartuDepanPDF()">
+                    </div>
+                </div>
+
+                <!-- Siswa 2 -->
+                <div class="bg-slate-950/60 p-2.5 rounded-lg border border-slate-800/80 space-y-1.5">
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-emerald-300 text-[11px]">Siswa 2 (Contoh Clean Design)</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block text-[10px]">Nama:</span>
+                        <input type="text" id="nama2" value="SITI NURHALIZA"
+                            class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white font-bold text-xs"
+                            oninput="renderKartuDepanPDF()">
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div>
+                            <span class="text-slate-400 block text-[10px]">NISN:</span>
+                            <input type="text" id="nisn2" value="0069876543"
+                                class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white font-mono text-xs"
+                                oninput="renderKartuDepanPDF()">
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-[10px]">Kelas:</span>
+                            <input type="text" id="kelas2" value="XII AKL 2"
+                                class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white text-xs"
+                                oninput="renderKartuDepanPDF()">
+                        </div>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block text-[10px]">Foto URL:</span>
+                        <input type="text" id="foto2"
+                            value="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=500&auto=format&fit=crop&q=80"
+                            class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white text-[10px]"
+                            oninput="renderKartuDepanPDF()">
+                    </div>
+                </div>
+
+                <!-- Siswa 3 -->
+                <div class="bg-slate-950/60 p-2.5 rounded-lg border border-slate-800/80 space-y-1.5">
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-amber-300 text-[11px]">Siswa 3 (Contoh Minimalist Design)</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block text-[10px]">Nama:</span>
+                        <input type="text" id="nama3" value="MARSYA RANJANI"
+                            class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white font-bold text-xs"
+                            oninput="renderKartuDepanPDF()">
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div>
+                            <span class="text-slate-400 block text-[10px]">NISN:</span>
+                            <input type="text" id="nisn3" value="0102681521"
+                                class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white font-mono text-xs"
+                                oninput="renderKartuDepanPDF()">
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-[10px]">Kelas:</span>
+                            <input type="text" id="kelas3" value="XI TKJ 1"
+                                class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white text-xs"
+                                oninput="renderKartuDepanPDF()">
+                        </div>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block text-[10px]">Foto URL:</span>
+                        <input type="text" id="foto3"
+                            value="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=500&auto=format&fit=crop&q=80"
+                            class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white text-[10px]"
+                            oninput="renderKartuDepanPDF()">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Panel: Live PDF Preview -->
+        <div
+            class="flex-1 bg-slate-950 rounded-2xl shadow-xl border border-slate-800 overflow-hidden flex flex-col w-full">
+            <div class="px-5 py-3 bg-slate-900/90 border-b border-slate-800 flex justify-between items-center text-xs">
+                <span class="font-bold text-slate-200 flex items-center gap-2">
+                    <i class="fas fa-file-pdf text-red-400"></i> Live Render PDF Kartu Depan (CR-80 54×86mm / A4
+                    Portrait 3×3 Grid)
+                </span>
+                <span
+                    class="bg-blue-950 text-blue-400 border border-blue-800 px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
+                    id="statusPdf">
+                    Memuat PDF...
+                </span>
+            </div>
+            <div class="flex-1 min-h-[720px] relative bg-slate-900">
+                <iframe id="pdfPreviewIframe" class="w-full h-full min-h-[720px] border-0" src="about:blank"></iframe>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Temp container for QRCode generation -->
+    <div id="tempDivQr" style="position:absolute;left:-9999px;top:-9999px;"></div>
+
+    <script>
+        // =========================================================================
+        // DESAIN CHANGE HANDLER (Update Badge Description)
+        // =========================================================================
+        function onDesainChange() {
+            const des = document.getElementById('desainKartu').value;
+            const tEl = document.getElementById('desainTitleInfo');
+            const dEl = document.getElementById('desainDescInfo');
+
+            if (des === 'clean') {
+                tEl.textContent = '🌊 Desain 1: Clean Design';
+                dEl.textContent = 'Latar gradasi putih-kebiruan lembut dengan aksen kurva gelombang biru muda pastel, pas foto berbingkai rapi, nama & NISN tengah, serta panel QR Card di bawah.';
+            } else if (des === 'watersplash') {
+                tEl.textContent = '🎨 Desain 2: Watersplash';
+                dEl.textContent = 'Latar gradasi putih-kebiruan dengan corak cipratan cat air warna-warni (merah, hitam, oranye, cyan, hijau) di sekeliling pas foto, nama & NISN tengah, dan panel QR Card di bawah.';
+            } else if (des === 'minimalist') {
+                tEl.textContent = '📐 Desain 3: Minimalist Design';
+                dEl.textContent = 'Header banner biru tua + garis emas dengan teks tebal (bold) merata sampai pojok kanan, foto berukuran besar di area tengah, dan footer banner biru tua + garis emas berisi nama, NISN bold, serta QR code.';
+            }
+
+            renderKartuDepanPDF();
+        }
+
+        // =========================================================================
+        // HELPER FUNCTIONS (load image, make QR, fallback foto)
+        // =========================================================================
+
+        function loadImgDataUrl(url, targetW, targetH, format) {
+            return new Promise(resolve => {
+                if (!url) return resolve(null);
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => {
+                    try {
+                        const cv = document.createElement('canvas');
+                        const iW = img.naturalWidth || 100;
+                        const iH = img.naturalHeight || 100;
+
+                        if (targetW && targetH) {
+                            const scale = Math.max(targetW / iW, targetH / iH);
+                            const drawW = iW * scale;
+                            const drawH = iH * scale;
+                            const offX = (targetW - drawW) / 2;
+                            const offY = Math.min(0, (targetH - drawH) * 0.15);
+
+                            cv.width = targetW;
+                            cv.height = targetH;
+                            const ctx = cv.getContext('2d');
+                            if (format === 'jpeg') {
+                                ctx.fillStyle = '#ffffff';
+                                ctx.fillRect(0, 0, cv.width, cv.height);
+                            }
+                            ctx.drawImage(img, offX, offY, drawW, drawH);
+                        } else {
+                            cv.width = iW;
+                            cv.height = iH;
+                            cv.getContext('2d').drawImage(img, 0, 0);
+                        }
+
+                        if (format === 'jpeg') {
+                            resolve(cv.toDataURL('image/jpeg', 0.88));
+                        } else {
+                            resolve(cv.toDataURL('image/png', 0.95));
+                        }
+                    } catch (e) { resolve(null); }
+                };
+                img.onerror = () => resolve(null);
+                img.src = url + (url.includes('?') ? '&' : '?') + '_t=' + Date.now();
+            });
+        }
+
+        function makeQrDataUrl(text, size) {
+            const tempDiv = document.getElementById('tempDivQr');
+            return new Promise(resolve => {
+                if (!text) return resolve(null);
+                const timer = setTimeout(() => {
+                    resolve(null);
+                }, 3000);
+                try {
+                    tempDiv.innerHTML = '';
+                    new QRCode(tempDiv, {
+                        text, width: size, height: size,
+                        correctLevel: QRCode.CorrectLevel.M,
+                        colorDark: '#0f172a', colorLight: '#ffffff'
+                    });
+                    const canvas = tempDiv.querySelector('canvas');
+                    clearTimeout(timer);
+                    resolve(canvas ? canvas.toDataURL('image/png') : null);
+                } catch (e) {
+                    clearTimeout(timer);
+                    resolve(null);
+                }
+            });
+        }
+
+        function _drawFotoFallback(doc, x, y, w, h, nama) {
+            const steps = 6;
+            for (let s = 0; s < steps; s++) {
+                const t = s / steps;
+                const gr = Math.round(230 - t * 40);
+                doc.setFillColor(gr, gr + 2, gr + 5);
+                doc.rect(x, y + (s / steps) * h, w, h / steps + 0.1, 'F');
+            }
+            doc.setTextColor(140, 140, 155);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(Math.min(w, h) * 0.45);
+            doc.text((nama || '?').charAt(0).toUpperCase(), x + w / 2, y + h / 2 + Math.min(w, h) * 0.08, { align: 'center' });
+        }
+
+        // Helper Gradasi Latar Putih-Kebiruan Lembut (CR-80 Card Rounded 2.5mm)
+        function drawCardRoundedGradient(ctx, w, h, pxScale, isLandscape) {
+            const r = 2.5 * pxScale;
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(r, 0);
+            ctx.lineTo(w - r, 0);
+            ctx.arcTo(w, 0, w, r, r);
+            ctx.lineTo(w, h - r);
+            ctx.arcTo(w, h, w - r, h, r);
+            ctx.lineTo(r, h);
+            ctx.arcTo(0, h, 0, h - r, r);
+            ctx.lineTo(0, r);
+            ctx.arcTo(0, 0, r, 0, r);
+            ctx.closePath();
+            ctx.clip();
+
+            // Gradasi lembut: Putih bersih ke biru muda pastel lembut
+            const grad = isLandscape
+                ? ctx.createLinearGradient(0, 0, w, h)
+                : ctx.createLinearGradient(0, 0, w * 0.45, h);
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(0.35, '#f7faff');
+            grad.addColorStop(1, '#e3f0fc');
+            ctx.fillStyle = grad;
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 1. GENERATOR ART: WATERSPLASH (Watercolor Splatter Multi-Warna)
+        // Sesuai Gambar Referensi 1
+        // =========================================================================
+        function generateWatersplashArt(cW_mm, cH_mm, fotoW_mm, fotoH_mm) {
+            const pxScale = 8;
+            const w_mm = cW_mm || 54;
+            const h_mm = cH_mm || 86;
+
+            const w = Math.round(w_mm * pxScale);
+            const h = Math.round(h_mm * pxScale);
+
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, w, h);
+
+            // Gradasi Latar Putih-Kebiruan (Design 1)
+            drawCardRoundedGradient(ctx, w, h, pxScale, false);
+
+            const fW_mm = fotoW_mm || 24.5;
+            const fH_mm = fotoH_mm || 31.0;
+            const pW = fW_mm * pxScale;
+            const pH = fH_mm * pxScale;
+            const pX = (w - pW) / 2;
+            const pY = 17.5 * pxScale;
+
+            const yTopMin = Math.round(15.6 * pxScale);
+            const yBottomMax = Math.round(60.5 * pxScale);
+
+            let seed = 12345;
+            function rnd() {
+                seed = (seed * 9301 + 49297) % 233280;
+                return seed / 233280;
+            }
+
+            function drawWatercolorCluster(cx, cy, rX, rY, palette, dropCount) {
+                const stampCount = 14;
+                for (let i = 0; i < stampCount; i++) {
+                    const angle = rnd() * Math.PI * 2;
+                    const distRatio = rnd() * 0.65;
+                    const ox = cx + Math.cos(angle) * (rX * distRatio);
+                    const oy = cy + Math.sin(angle) * (rY * distRatio);
+
+                    if (oy < yTopMin + 6 || oy > yBottomMax - 6) continue;
+
+                    const curRx = rX * (0.35 + rnd() * 0.45);
+                    const curRy = rY * (0.35 + rnd() * 0.45);
+                    const color = palette[Math.floor(rnd() * palette.length)];
+
+                    ctx.save();
+                    ctx.fillStyle = color;
+                    ctx.beginPath();
+                    const lobes = 12;
+                    for (let p = 0; p < lobes; p++) {
+                        const a = (p / lobes) * Math.PI * 2;
+                        const lrX = curRx * (0.8 + Math.sin(p * 2.8 + i) * 0.18 + rnd() * 0.12);
+                        const lrY = curRy * (0.8 + Math.cos(p * 2.5 + i) * 0.18 + rnd() * 0.12);
+                        let bx = ox + Math.cos(a) * lrX;
+                        let by = oy + Math.sin(a) * lrY;
+
+                        if (by < yTopMin) by = yTopMin + rnd() * 2;
+                        if (by > yBottomMax) by = yBottomMax - rnd() * 2;
+
+                        if (p === 0) ctx.moveTo(bx, by);
+                        else ctx.lineTo(bx, by);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Rembesan
+                for (let t = 0; t < 4; t++) {
+                    const angle = rnd() * Math.PI * 2;
+                    const tx = cx + Math.cos(angle) * (rX * (0.8 + rnd() * 0.35));
+                    const ty = cy + Math.sin(angle) * (rY * (0.8 + rnd() * 0.35));
+
+                    if (ty < yTopMin + 5 || ty > yBottomMax - 5) continue;
+
+                    const tr = Math.min(rX, rY) * (0.16 + rnd() * 0.18);
+                    const color = palette[Math.floor(rnd() * palette.length)];
+
+                    ctx.save();
+                    ctx.fillStyle = color;
+                    ctx.beginPath();
+                    ctx.arc(tx, ty, tr, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Tetesan bulir organik
+                for (let d = 0; d < (dropCount || 14); d++) {
+                    const angle = rnd() * Math.PI * 2;
+                    const dropDistRatio = 0.90 + rnd() * 0.85;
+                    const dx = cx + Math.cos(angle) * (rX * dropDistRatio);
+                    const dy = cy + Math.sin(angle) * (rY * dropDistRatio);
+
+                    if (dy < yTopMin + 3 || dy > yBottomMax - 3) continue;
+
+                    const dropR = 1.6 + rnd() * 3.4;
+                    const dropColor = palette[Math.floor(rnd() * palette.length)];
+
+                    ctx.save();
+                    ctx.fillStyle = dropColor;
+                    ctx.beginPath();
+                    ctx.arc(dx, dy, dropR, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            // Palet Warna Watersplash:
+            const palRed = ['rgba(235, 75, 75, 0.72)', 'rgba(244, 90, 80, 0.62)', 'rgba(239, 68, 68, 0.48)', 'rgba(252, 165, 165, 0.38)'];
+            const palGreen = ['rgba(132, 185, 54, 0.75)', 'rgba(101, 163, 13, 0.65)', 'rgba(163, 230, 53, 0.48)', 'rgba(190, 242, 100, 0.38)'];
+            const palCyan = ['rgba(14, 145, 168, 0.75)', 'rgba(6, 182, 212, 0.65)', 'rgba(45, 212, 191, 0.48)', 'rgba(153, 246, 228, 0.38)'];
+            const palOrange = ['rgba(249, 115, 22, 0.78)', 'rgba(245, 158, 11, 0.68)', 'rgba(251, 191, 36, 0.48)', 'rgba(254, 215, 170, 0.38)'];
+            const palBlack = ['rgba(24, 24, 27, 0.80)', 'rgba(39, 39, 42, 0.68)', 'rgba(63, 63, 70, 0.52)', 'rgba(82, 82, 91, 0.38)'];
+
+            // 1. TOP-LEFT: Coral Red
+            drawWatercolorCluster(pX - 12, pY + 22, pW * 0.32, pW * 0.22, palRed, 14);
+            drawWatercolorCluster(pX + 8, pY + 16, pW * 0.24, pW * 0.16, palRed, 10);
+
+            // 2. MID-LEFT: Black Ink Splash
+            drawWatercolorCluster(pX - 14, pY + pH * 0.42, pW * 0.30, pW * 0.20, palBlack, 12);
+            drawWatercolorCluster(pX + 4, pY + pH * 0.38, pW * 0.20, pW * 0.15, palBlack, 8);
+
+            // 3. TOP-RIGHT: Tangerine Orange
+            drawWatercolorCluster(pX + pW + 6, pY + 14, pW * 0.28, pW * 0.20, palOrange, 14);
+            drawWatercolorCluster(pX + pW + 16, pY + 24, pW * 0.34, pW * 0.24, palOrange, 12);
+            drawWatercolorCluster(pX + pW + 4, pY + 30, pW * 0.22, pW * 0.16, palOrange, 10);
+
+            // 4. MID-RIGHT: Black Ink Splash
+            drawWatercolorCluster(pX + pW + 12, pY + pH * 0.45, pW * 0.28, pW * 0.18, palBlack, 12);
+            drawWatercolorCluster(pX + pW + 2, pY + pH * 0.40, pW * 0.20, pW * 0.14, palBlack, 8);
+
+            // 5. MID & BOTTOM-LEFT: Cyan Aqua
+            drawWatercolorCluster(pX - 16, pY + pH * 0.68, pW * 0.34, pW * 0.26, palCyan, 14);
+            drawWatercolorCluster(pX - 8, pY + pH * 0.95, pW * 0.30, pW * 0.24, palCyan, 12);
+            drawWatercolorCluster(pX + 6, yBottomMax - 22, pW * 0.24, pW * 0.18, palCyan, 10);
+
+            // 6. MID & BOTTOM-RIGHT: Spring Green
+            drawWatercolorCluster(pX + pW + 14, pY + pH * 0.70, pW * 0.34, pW * 0.26, palGreen, 14);
+            drawWatercolorCluster(pX + pW + 6, pY + pH * 0.92, pW * 0.28, pW * 0.22, palGreen, 12);
+            drawWatercolorCluster(pX + pW - 4, yBottomMax - 22, pW * 0.22, pW * 0.16, palGreen, 10);
+
+            // Bingkai Outline Pas Foto
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.20)';
+            ctx.shadowBlur = 8;
+            ctx.shadowOffsetX = 1.0;
+            ctx.shadowOffsetY = 2.0;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(pX - 1.2, pY - 1.2, pW + 2.4, pH + 2.4);
+
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1.8;
+            ctx.strokeRect(pX - 1.2, pY - 1.2, pW + 2.4, pH + 2.4);
+            ctx.restore();
+
+            return canvas.toDataURL('image/png', 0.95);
+        }
+
+        // =========================================================================
+        // 2. GENERATOR ART: CLEAN DESIGN (Soft Blue Curves / Waves Backdrop)
+        // Transparan penuh, dibatasi rapi vertikal, tanpa kotak putih penutup sudut
+        // =========================================================================
+        function generateCleanWavesArt(cW_mm, cH_mm, fotoW_mm, fotoH_mm) {
+            const pxScale = 8;
+            const w_mm = cW_mm || 54;
+            const h_mm = cH_mm || 86;
+
+            const w = Math.round(w_mm * pxScale);
+            const h = Math.round(h_mm * pxScale);
+
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, w, h);
+
+            // Gradasi Latar Putih-Kebiruan Lembut (Design 2)
+            drawCardRoundedGradient(ctx, w, h, pxScale, false);
+
+            const fW_mm = fotoW_mm || 24.5;
+            const fH_mm = fotoH_mm || 31.0;
+            const pW = fW_mm * pxScale;
+            const pH = fH_mm * pxScale;
+            const pX = (w - pW) / 2;
+            const pY = 17.5 * pxScale;
+
+            // Batas Vertikal: Bawah Garis Header (15.2mm) s/d Atas Panel QR (61.2mm)
+            const yTopMin = Math.round(15.2 * pxScale);
+            const yBottomMax = Math.round(61.2 * pxScale);
+
+            // 1. Kurva Setengah Lingkaran Biru Pastel di sebelah kanan belakang (Sesuai Referensi 2)
+            // Dibatasi dengan clip vertikal dan horizontal
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, yTopMin, w, yBottomMax - yTopMin);
+            ctx.clip();
+
+            const waveCenterY = (yTopMin + yBottomMax) / 2 + 4;
+            const waveR1 = (yBottomMax - yTopMin) * 0.48; // radius luar
+            const waveR2 = (yBottomMax - yTopMin) * 0.34; // radius dalam
+
+            // Outer soft curve
+            ctx.beginPath();
+            ctx.arc(w, waveCenterY, waveR1, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(224, 242, 254, 0.65)'; // #e0f2fe
+            ctx.fill();
+
+            // Inner softer curve
+            ctx.beginPath();
+            ctx.arc(w, waveCenterY, waveR2, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(219, 234, 254, 0.50)'; // #dbeafe
+            ctx.fill();
+
+            ctx.restore();
+
+            // 2. Kurva Gelombang Biru Susu di Sisi Kiri (Menyentuh sudut bawah-kiri foto)
+            const leftTopY = Math.round((17.5 + 31.0 / 2) * pxScale); // Tengah foto (33.0mm)
+            const leftBottomY = yBottomMax; // Atas panel QR (61.2mm)
+
+            const leftCenterY = (leftTopY + leftBottomY) / 2;
+            const leftR = 14.6 * pxScale;
+            const leftCenterX = 0.5 * pxScale; // Digeser ke kanan agar menyentuh bingkai foto
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(leftCenterX, leftCenterY, leftR, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(224, 242, 254, 0.65)'; // Biru susu pastel
+            ctx.fill();
+            ctx.restore();
+
+            // Bingkai Frame Pas Foto Rapi & Bersih
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.16)';
+            ctx.shadowBlur = 6;
+            ctx.shadowOffsetX = 0.8;
+            ctx.shadowOffsetY = 1.6;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(pX - 0.8, pY - 0.8, pW + 1.6, pH + 1.6);
+
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1.4;
+            ctx.strokeRect(pX - 0.8, pY - 0.8, pW + 1.6, pH + 1.6);
+            ctx.restore();
+
+            return canvas.toDataURL('image/png', 0.95);
+        }
+
+        // =========================================================================
+        // GENERATOR KARTU DEPAN MULTI-DESAIN
+        // =========================================================================
+
+        let lastGeneratedDocDepan = null;
+
+        async function generateKartuDepanDoc() {
+            const { jsPDF } = window.jspdf;
+
+            const selectedDesain = document.getElementById('desainKartu').value; // 'watersplash' | 'clean' | 'minimalist'
+            const namaSmk = document.getElementById('headerNamaSmk').value || 'SIHADIR';
+            const alamat1 = document.getElementById('headerAlamat1').value || 'Jl. Melati No.24 13, RT.13/RW.10, Cilandak Bar.';
+            const alamat2 = document.getElementById('headerAlamat2').value || 'Kec. Cilandak, Kota Jakarta Selatan, DKI Jakarta 12430';
+
+            // Data Dummy Siswa
+            const dataToPrint = [
+                {
+                    nama: document.getElementById('nama1').value,
+                    nisn: document.getElementById('nisn1').value,
+                    kelas: document.getElementById('kelas1').value,
+                    fotoUrl: document.getElementById('foto1').value
+                },
+                {
+                    nama: document.getElementById('nama2').value,
+                    nisn: document.getElementById('nisn2').value,
+                    kelas: document.getElementById('kelas2').value,
+                    fotoUrl: document.getElementById('foto2').value
+                },
+                {
+                    nama: document.getElementById('nama3').value,
+                    nisn: document.getElementById('nisn3').value,
+                    kelas: document.getElementById('kelas3').value,
+                    fotoUrl: document.getElementById('foto3').value
+                }
+            ];
+
+            // DIMENSI KARTU STANDAR CR-80 (PORTRAIT)
+            const cW = 54;   // lebar kartu (mm)
+            const cH = 86;   // tinggi kartu (mm)
+            const gX = 8;    // gap horizontal
+            const gY = 8;    // gap vertikal
+
+            // Palette Warna Utama
+            const BIRU_PRIMARY = [26, 79, 160];  // #1a4fa0 Khas SIHADIR
+            const BIRU_NAVY = [15, 30, 65];   // #0f1e41
+            const KUNING_GOLD = [245, 158, 11]; // #f59e0b
+            const PUTIH = [255, 255, 255];
+            const ABU_TEKS = [75, 85, 99];
+            const ABU_BORDER = [203, 213, 225];
+
+            // Load Logo SIHADIR
+            let logoDataUrl = null;
+            try { logoDataUrl = await loadImgDataUrl('/assets/logo-sihadir.png', 160, 160); } catch (e) { }
+
+            // Art Backgrounds untuk Watersplash & Clean
+            const fotoW = 24.5;
+            const fotoH = 31.0;
+            let splashArtDataUrl = null;
+            let cleanArtDataUrl = null;
+
+            if (selectedDesain === 'watersplash') {
+                splashArtDataUrl = generateWatersplashArt(cW, cH, fotoW, fotoH);
+            } else if (selectedDesain === 'clean') {
+                cleanArtDataUrl = generateCleanWavesArt(cW, cH, fotoW, fotoH);
+            }
+
+            const docDepan = new jsPDF('p', 'mm', 'a4');
+            const pW_D = 210, pH_D = 297;
+            const cols_D = 3, rows_D = 3;
+            const totalW_D = cols_D * cW + (cols_D - 1) * gX;
+            const totalH_D = rows_D * cH + (rows_D - 1) * gY;
+            const mX_D = (pW_D - totalW_D) / 2;
+            const mY_D = (pH_D - totalH_D) / 2;
+
+            let col = 0, row = 0;
+
+            for (let i = 0; i < dataToPrint.length; i++) {
+                const s = dataToPrint[i];
+                const cleanNisn = String(s.nisn || s.nis || '0000').replace(/[^a-zA-Z0-9]/g, '').trim();
+                const x = mX_D + col * (cW + gX);
+                const y = mY_D + row * (cH + gY);
+
+                // Helper outline putih untuk teks
+                const drawTextWithWhiteOutline = (text, tx, ty, mainColor, fontSize) => {
+                    docDepan.setFontSize(fontSize);
+                    docDepan.setFont('helvetica', 'bold');
+
+                    docDepan.setTextColor(255, 255, 255);
+                    const offsets = [
+                        [-0.18, -0.18], [0, -0.22], [0.18, -0.18],
+                        [-0.22, 0], [0.22, 0],
+                        [-0.18, 0.18], [0, 0.22], [0.18, 0.18]
+                    ];
+                    offsets.forEach(([dx, dy]) => {
+                        docDepan.text(text, tx + dx, ty + dy, { align: 'center' });
+                    });
+
+                    docDepan.setTextColor(...mainColor);
+                    docDepan.text(text, tx, ty, { align: 'center' });
+                };
+
+                // =================================================================
+                // ── DESAIN 1: WATERSPLASH (Gambar Referensi 1) ──────────────────
+                // =================================================================
+                if (selectedDesain === 'watersplash') {
+                    // 1. Dasar kartu putih
+                    docDepan.setFillColor(...PUTIH);
+                    docDepan.roundedRect(x, y, cW, cH, 2.5, 2.5, 'F');
+
+                    // 2. Background Splash Art (Di bawah header & foto)
+                    if (splashArtDataUrl) {
+                        try { docDepan.addImage(splashArtDataUrl, 'PNG', x, y, cW, cH); } catch (e) { }
+                    }
+
+                    // 3. Header Putih Bersih: Logo Kiri + Teks Kanan
+                    const logoSize = 10;
+                    const logoX = x + 3.2;
+                    const logoY = y + 3.2;
+                    if (logoDataUrl) {
+                        try { docDepan.addImage(logoDataUrl, 'PNG', logoX, logoY, logoSize, logoSize); } catch (e) { }
+                    }
+
+                    const textStartX = logoX + logoSize + 2.5;
+                    docDepan.setTextColor(...BIRU_NAVY);
+                    docDepan.setFont('helvetica', 'bold');
+                    docDepan.setFontSize(6.8);
+                    docDepan.text(namaSmk, textStartX, y + 6.2);
+
+                    docDepan.setTextColor(...ABU_TEKS);
+                    docDepan.setFont('helvetica', 'bold');
+                    docDepan.setFontSize(3.7);
+                    docDepan.text(alamat1, textStartX, y + 9.2);
+                    docDepan.text(alamat2, textStartX, y + 12.0);
+
+                    // Garis pembatas header
+                    docDepan.setDrawColor(215, 225, 238);
+                    docDepan.setLineWidth(0.2);
+                    docDepan.line(x + 3.2, y + 15.0, x + cW - 3.2, y + 15.0);
+
+                    // 4. Pas Foto Tengah
+                    const fotoX = x + (cW - fotoW) / 2;
+                    const fotoY = y + 17.5;
+
+                    let fotoDataUrl = null;
+                    if (s.fotoUrl) {
+                        fotoDataUrl = await loadImgDataUrl(s.fotoUrl, Math.round(fotoW * 10), Math.round(fotoH * 10), 'jpeg');
+                    }
+                    if (fotoDataUrl) {
+                        try { docDepan.addImage(fotoDataUrl, 'JPEG', fotoX, fotoY, fotoW, fotoH); }
+                        catch (e) { _drawFotoFallback(docDepan, fotoX, fotoY, fotoW, fotoH, s.nama); }
+                    } else {
+                        _drawFotoFallback(docDepan, fotoX, fotoY, fotoW, fotoH, s.nama);
+                    }
+
+                    // 4. Nama Siswa & NISN
+                    const namaTopY = fotoY + fotoH + 4.2;
+                    const namaFull = (s.nama || '').toUpperCase();
+                    let namaFontSize = 6.8;
+                    docDepan.setFontSize(namaFontSize);
+                    const maxNamaW = cW - 6;
+
+                    while (docDepan.getTextWidth(namaFull) > maxNamaW && namaFontSize > 4.8) {
+                        namaFontSize -= 0.3;
+                        docDepan.setFontSize(namaFontSize);
+                    }
+
+                    drawTextWithWhiteOutline(namaFull, x + cW / 2, namaTopY, [17, 24, 39], namaFontSize);
+
+                    const nisTopY = namaTopY + 3.4;
+                    const nisnDisplay = 'NISN: ' + cleanNisn;
+                    drawTextWithWhiteOutline(nisnDisplay, x + cW / 2, nisTopY, BIRU_PRIMARY, 5.0);
+
+                    // 5. Panel Card Bawah (QR Code & Info)
+                    const cardQrW = 18.2;
+                    const cardQrH = 18.2;
+                    const cardQrX = x + 3.2;
+                    const cardQrY = y + 61.5;
+
+                    const panelX = cardQrX + 3.2;
+                    const panelW = (x + cW - 2.1) - panelX;
+                    const panelY = cardQrY + 4.0;
+                    const panelH = (y + cH - 2.0) - panelY;
+
+                    // Container panel
+                    docDepan.setFillColor(244, 248, 254);
+                    docDepan.setDrawColor(230, 238, 248);
+                    docDepan.setLineWidth(0.2);
+                    docDepan.roundedRect(panelX, panelY, panelW, panelH, 2.5, 2.5, 'FD');
+
+                    // QR box putih
+                    docDepan.setFillColor(...PUTIH);
+                    docDepan.setDrawColor(225, 235, 246);
+                    docDepan.setLineWidth(0.2);
+                    docDepan.roundedRect(cardQrX, cardQrY, cardQrW, cardQrH, 2.0, 2.0, 'FD');
+
+                    const qrSz = 15.8;
+                    const qrX = cardQrX + (cardQrW - qrSz) / 2;
+                    const qrY = cardQrY + (cardQrH - qrSz) / 2;
+                    const qrDU = await makeQrDataUrl(cleanNisn, 180);
+                    if (qrDU) docDepan.addImage(qrDU, 'PNG', qrX, qrY, qrSz, qrSz);
+
+                    // Sisi Kanan Panel: Button QR ABSENSI & Labels
+                    const rightX = cardQrX + cardQrW + 2.5;
+                    const btnW = 15.5;
+                    const btnH = 4.4;
+                    const btnY = panelY - (btnH / 2);
+
+                    docDepan.setFillColor(...BIRU_PRIMARY);
+                    docDepan.roundedRect(rightX, btnY, btnW, btnH, 1.2, 1.2, 'F');
+                    docDepan.setTextColor(255, 255, 255);
+                    docDepan.setFont('helvetica', 'bold');
+                    docDepan.setFontSize(4.6);
+                    docDepan.text('QR ABSENSI', rightX + btnW / 2, btnY + 2.85, { align: 'center' });
+
+                    docDepan.setTextColor(100, 116, 139);
+                    docDepan.setFont('helvetica', 'bold');
+                    docDepan.setFontSize(3.2);
+                    docDepan.text('Scan oleh petugas untuk presensi digital', rightX, btnY + btnH + 2.6);
+
+                    docDepan.setTextColor(148, 163, 184);
+                    docDepan.setFont('helvetica', 'bold');
+                    docDepan.setFontSize(3.4);
+                    docDepan.text('KARTU PELAJAR DIGITAL', rightX, panelY + panelH - 3.2);
+
+                    // Aksen Bar Emas & Biru
+                    const barY = panelY + panelH - 1.4;
+                    const barH = 1.3;
+                    const barYellowW = 2.6;
+                    const barBlueW = 8.5;
+                    const barGap = 0.6;
+                    const barStartX = panelX + panelW - 2.2 - barBlueW - barYellowW - barGap;
+
+                    docDepan.setFillColor(...KUNING_GOLD);
+                    docDepan.rect(barStartX, barY, barYellowW, barH, 'F');
+                    docDepan.setFillColor(...BIRU_PRIMARY);
+                    docDepan.rect(barStartX + barYellowW + barGap, barY, barBlueW, barH, 'F');
+
+                    // 6. Border Outline Kartu Terdepan (Presisi Sudut Melengkung)
+                    docDepan.setDrawColor(...ABU_BORDER);
+                    docDepan.setLineWidth(0.25);
+                    docDepan.roundedRect(x, y, cW, cH, 2.5, 2.5, 'D');
+                }
+
+                // =================================================================
+                // ── DESAIN 2: CLEAN DESIGN (Gambar Referensi 2) ─────────────────
+                // Ralat: KELAS dihilangkan, kurva setengah lingkaran dibatasi rapi
+                // =================================================================
+                else if (selectedDesain === 'clean') {
+                    // 1. Dasar kartu putih
+                    docDepan.setFillColor(...PUTIH);
+                    docDepan.roundedRect(x, y, cW, cH, 2.5, 2.5, 'F');
+
+                    // 2. Background Wave Biru Muda Pastel Lembut (Transparan, dibatasi vertikal)
+                    if (cleanArtDataUrl) {
+                        try { docDepan.addImage(cleanArtDataUrl, 'PNG', x, y, cW, cH); } catch (e) { }
+                    }
+
+                    // 3. Header Putih: Logo Kiri + Teks Kanan
+                    const logoSize = 10;
+                    const logoX = x + 3.2;
+                    const logoY = y + 3.2;
+                    if (logoDataUrl) {
+                        try { docDepan.addImage(logoDataUrl, 'PNG', logoX, logoY, logoSize, logoSize); } catch (e) { }
+                    }
+
+                    const textStartX = logoX + logoSize + 2.5;
+                    docDepan.setTextColor(...BIRU_NAVY);
+                    docDepan.setFont('helvetica', 'bold');
+                    docDepan.setFontSize(6.8);
+                    docDepan.text(namaSmk, textStartX, y + 6.2);
+
+                    docDepan.setTextColor(...ABU_TEKS);
+                    docDepan.setFont('helvetica', 'bold');
+                    docDepan.setFontSize(3.7);
+                    docDepan.text(alamat1, textStartX, y + 9.2);
+                    docDepan.text(alamat2, textStartX, y + 12.0);
+
+                    // Garis pembatas header
+                    docDepan.setDrawColor(215, 225, 238);
+                    docDepan.setLineWidth(0.2);
+                    docDepan.line(x + 3.2, y + 15.0, x + cW - 3.2, y + 15.0);
+
+                    // 4. Pas Foto Tengah
+                    const fotoX = x + (cW - fotoW) / 2;
+                    const fotoY = y + 17.5;
+
+                    let fotoDataUrl = null;
+                    if (s.fotoUrl) {
+                        fotoDataUrl = await loadImgDataUrl(s.fotoUrl, Math.round(fotoW * 10), Math.round(fotoH * 10), 'jpeg');
+                    }
+                    if (fotoDataUrl) {
+                        try { docDepan.addImage(fotoDataUrl, 'JPEG', fotoX, fotoY, fotoW, fotoH); }
+                        catch (e) { _drawFotoFallback(docDepan, fotoX, fotoY, fotoW, fotoH, s.nama); }
+                    } else {
+                        _drawFotoFallback(docDepan, fotoX, fotoY, fotoW, fotoH, s.nama);
+                    }
+
+                    // 5. Nama Siswa & NISN Saja (Tanpa Kelas)
+                    const namaTopY = fotoY + fotoH + 4.2;
+                    const namaFull = (s.nama || '').toUpperCase();
+                    let namaFontSize = 6.8;
+                    docDepan.setFontSize(namaFontSize);
+                    const maxNamaW = cW - 6;
+
+                    while (docDepan.getTextWidth(namaFull) > maxNamaW && namaFontSize > 4.8) {
+                        namaFontSize -= 0.3;
+                        docDepan.setFontSize(namaFontSize);
+                    }
+
+                    drawTextWithWhiteOutline(namaFull, x + cW / 2, namaTopY, [17, 24, 39], namaFontSize);
+
+                    const nisTopY = namaTopY + 3.4;
+                    const nisnDisplay = 'NISN: ' + cleanNisn;
+                    drawTextWithWhiteOutline(nisnDisplay, x + cW / 2, nisTopY, BIRU_PRIMARY, 5.0);
+
+                    // 6. Panel Card Bawah
+                    const cardQrW = 18.2;
+                    const cardQrH = 18.2;
+                    const cardQrX = x + 3.2;
+                    const cardQrY = y + 61.5;
+
+                    const panelX = cardQrX + 3.2;
+                    const panelW = (x + cW - 2.1) - panelX;
+                    const panelY = cardQrY + 4.0;
+                    const panelH = (y + cH - 2.0) - panelY;
+
+                    docDepan.setFillColor(244, 248, 254);
+                    docDepan.setDrawColor(230, 238, 248);
+                    docDepan.setLineWidth(0.2);
+                    docDepan.roundedRect(panelX, panelY, panelW, panelH, 2.5, 2.5, 'FD');
+
+                    docDepan.setFillColor(...PUTIH);
+                    docDepan.setDrawColor(225, 235, 246);
+                    docDepan.setLineWidth(0.2);
+                    docDepan.roundedRect(cardQrX, cardQrY, cardQrW, cardQrH, 2.0, 2.0, 'FD');
+
+                    const qrSz = 15.8;
+                    const qrX = cardQrX + (cardQrW - qrSz) / 2;
+                    const qrY = cardQrY + (cardQrH - qrSz) / 2;
+                    const qrDU = await makeQrDataUrl(cleanNisn, 180);
+                    if (qrDU) docDepan.addImage(qrDU, 'PNG', qrX, qrY, qrSz, qrSz);
+
+                    // Sisi Kanan Panel
+                    const rightX = cardQrX + cardQrW + 2.5;
+                    const btnW = 15.5;
+                    const btnH = 4.4;
+                    const btnY = panelY - (btnH / 2);
+
+                    docDepan.setFillColor(...BIRU_PRIMARY);
+                    docDepan.roundedRect(rightX, btnY, btnW, btnH, 1.2, 1.2, 'F');
+                    docDepan.setTextColor(255, 255, 255);
+                    docDepan.setFont('helvetica', 'bold');
+                    docDepan.setFontSize(4.6);
+                    docDepan.text('QR ABSENSI', rightX + btnW / 2, btnY + 2.85, { align: 'center' });
+
+                    docDepan.setTextColor(100, 116, 139);
+                    docDepan.setFont('helvetica', 'bold');
+                    docDepan.setFontSize(3.2);
+                    docDepan.text('Scan oleh petugas untuk presensi digital', rightX, btnY + btnH + 2.6);
+
+                    docDepan.setTextColor(148, 163, 184);
+                    docDepan.setFont('helvetica', 'bold');
+                    docDepan.setFontSize(3.4);
+                    docDepan.text('KARTU PELAJAR DIGITAL', rightX, panelY + panelH - 3.2);
+
+                    // Aksen Bar Emas & Biru
+                    const barY = panelY + panelH - 1.4;
+                    const barH = 1.3;
+                    const barYellowW = 2.6;
+                    const barBlueW = 8.5;
+                    const barGap = 0.6;
+                    const barStartX = panelX + panelW - 2.2 - barBlueW - barYellowW - barGap;
+
+                    docDepan.setFillColor(...KUNING_GOLD);
+                    docDepan.rect(barStartX, barY, barYellowW, barH, 'F');
+                    docDepan.setFillColor(...BIRU_PRIMARY);
+                    docDepan.rect(barStartX + barYellowW + barGap, barY, barBlueW, barH, 'F');
+
+                    // 7. Border Outline Kartu Terdepan (Presisi Sudut Melengkung)
+                    docDepan.setDrawColor(...ABU_BORDER);
+                    docDepan.setLineWidth(0.25);
+                    docDepan.roundedRect(x, y, cW, cH, 2.5, 2.5, 'D');
+                }
+
+                // =================================================================
+                // ── DESAIN 3: MINIMALIST DESIGN (Gambar Referensi 3) ────────────
+                // Ralat: Bold keseluruhan teks, alamat diperbesar merata ke kanan
+                // =================================================================
+                else if (selectedDesain === 'minimalist') {
+                    const HDR_H = 14.0; // tinggi header biru atas
+                    const STRIP_H = 15.0; // tinggi footer biru bawah
+                    const padEdge = 2.5;  // margin kiri/kanan simetris
+
+                    // 1. Dasar Kartu
+                    docDepan.setFillColor(...PUTIH);
+                    docDepan.roundedRect(x, y, cW, cH, 2.5, 2.5, 'F');
+
+                    // 2. FOTO FULL-BLEED (Area Tengah antara header dan footer)
+                    const fotoY = y + HDR_H + 0.8;
+                    const fotoX = x;
+                    const fotoFW = cW;
+                    const fotoFH = cH - HDR_H - 0.8 - STRIP_H;
+
+                    let fotoDataUrl = null;
+                    if (s.fotoUrl) {
+                        fotoDataUrl = await loadImgDataUrl(s.fotoUrl, Math.round(fotoFW * 10), Math.round(fotoFH * 10), 'jpeg');
+                    }
+
+                    if (fotoDataUrl) {
+                        try { docDepan.addImage(fotoDataUrl, 'JPEG', fotoX, fotoY, fotoFW, fotoFH); }
+                        catch (e) { _drawFotoFallback(docDepan, fotoX, fotoY, fotoFW, fotoFH, s.nama); }
+                    } else {
+                        _drawFotoFallback(docDepan, fotoX, fotoY, fotoFW, fotoFH, s.nama);
+                    }
+
+                    // 3. HEADER BIRU SOLID DI ATAS
+                    docDepan.setFillColor(...BIRU_PRIMARY);
+                    docDepan.roundedRect(x, y, cW, HDR_H, 2.5, 0, 'F');
+                    docDepan.rect(x, y + HDR_H - 4, cW, 4, 'F'); // flush bawah header
+
+                    // Garis Kuning Emas di Bawah Header
+                    docDepan.setFillColor(...KUNING_GOLD);
+                    docDepan.rect(x, y + HDR_H, cW, 0.8, 'F');
+
+                    // Logo di Header (agak ke kanan dari pojok kiri: padEdge = 2.5mm)
+                    const lgSz = 9.2;
+                    const logoX = x + padEdge;
+                    const logoY = y + 2.4;
+                    if (logoDataUrl) {
+                        try { docDepan.addImage(logoDataUrl, 'PNG', logoX, logoY, lgSz, lgSz); } catch (e) { }
+                    }
+
+                    // Teks Header Sekolah (BOLD, lebih besar, mengisi sampai pojok kanan sejajar margin)
+                    docDepan.setTextColor(...PUTIH);
+                    const tx = logoX + lgSz + 2.2;
+                    const maxHeaderTxtW = (x + cW - padEdge) - tx;
+
+                    // Nama SMK
+                    docDepan.setFont('helvetica', 'bold');
+                    docDepan.setFontSize(7.2);
+                    docDepan.text(namaSmk, tx, y + 4.8);
+
+                    // Alamat Baris 1 & 2 (BOLD & JELAS TERBACA)
+                    docDepan.setFont('helvetica', 'bold');
+
+                    let addrFontSize = 3.8;
+                    docDepan.setFontSize(addrFontSize);
+                    while ((docDepan.getTextWidth(alamat1) > maxHeaderTxtW || docDepan.getTextWidth(alamat2) > maxHeaderTxtW) && addrFontSize > 3.0) {
+                        addrFontSize -= 0.1;
+                        docDepan.setFontSize(addrFontSize);
+                    }
+
+                    docDepan.text(alamat1, tx, y + 8.2);
+                    docDepan.text(alamat2, tx, y + 11.6);
+
+                    // 4. FOOTER BIRU SOLID DI BAWAH
+                    const stripY = y + cH - STRIP_H;
+
+                    // Garis Kuning Emas di Atas Footer
+                    docDepan.setFillColor(...KUNING_GOLD);
+                    docDepan.rect(x, stripY - 0.8, cW, 0.8, 'F');
+
+                    // Kotak Footer Biru
+                    docDepan.setFillColor(...BIRU_PRIMARY);
+                    docDepan.rect(x, stripY, cW, STRIP_H, 'F');
+                    docDepan.roundedRect(x, stripY + STRIP_H - 4, cW, 4, 0, 2.5, 'F');
+
+                    // QR Code Box Putih di Sisi Kanan Footer (Margin kanan simetris padEdge = 2.5mm)
+                    const qrSz = 9.8;
+                    const qrPad = 1.1;
+                    const qrBoxSz = qrSz + qrPad * 2;
+                    const qrBoxX = x + cW - qrBoxSz - padEdge;
+                    const qrBoxY = stripY + (STRIP_H - qrBoxSz) / 2;
+
+                    docDepan.setFillColor(...PUTIH);
+                    docDepan.roundedRect(qrBoxX, qrBoxY, qrBoxSz, qrBoxSz, 1.2, 1.2, 'F');
+
+                    const qrDU = await makeQrDataUrl(cleanNisn, 140);
+                    if (qrDU) {
+                        docDepan.addImage(qrDU, 'PNG', qrBoxX + qrPad, qrBoxY + qrPad, qrSz, qrSz);
+                    }
+
+                    // Teks Nama & NISN Siswa di Sisi Kiri Footer (BOLD SEMUA)
+                    docDepan.setTextColor(...PUTIH);
+                    docDepan.setFont('helvetica', 'bold');
+
+                    const namaFull = (s.nama || '').toUpperCase();
+                    const nWords = namaFull.split(' ');
+
+                    let nl1 = '', nl2 = '';
+                    for (const w of nWords) {
+                        if ((nl1 + ' ' + w).trim().length <= 11) {
+                            nl1 = (nl1 + ' ' + w).trim();
+                        } else {
+                            nl2 = (nl2 + ' ' + w).trim();
+                        }
+                    }
+
+                    // Baris 1 Nama (Bold)
+                    docDepan.setFontSize(6.4);
+                    docDepan.text(nl1 || namaFull.substring(0, 11), x + padEdge + 0.6, stripY + 5.0);
+
+                    // Baris 2 Nama (Bold)
+                    if (nl2) {
+                        docDepan.setFontSize(5.6);
+                        docDepan.text(nl2, x + padEdge + 0.6, stripY + 8.2);
+                    }
+
+                    // NISN (Bold & Jelas Terbaca)
+                    docDepan.setFont('helvetica', 'bold');
+                    docDepan.setFontSize(4.8);
+                    docDepan.setTextColor(230, 240, 255);
+                    docDepan.text(cleanNisn, x + padEdge + 0.6, stripY + (nl2 ? 12.0 : 9.5));
+
+                    // 5. Border Outline Kartu Terdepan
+                    docDepan.setDrawColor(180, 180, 180);
+                    docDepan.setLineWidth(0.3);
+                    docDepan.roundedRect(x, y, cW, cH, 2.5, 2.5, 'D');
+                }
+
+                // Advance Grid
+                col++;
+                if (col >= cols_D) { col = 0; row++; }
+                if (row >= rows_D && i < dataToPrint.length - 1) {
+                    docDepan.addPage();
+                    col = 0; row = 0;
+                }
+            }
+
+            return docDepan;
+        }
+
+        async function renderKartuDepanPDF() {
+            document.getElementById('statusPdf').textContent = 'Generating PDF...';
+            try {
+                const doc = await generateKartuDepanDoc();
+                lastGeneratedDocDepan = doc;
+                const blobUrl = doc.output('bloburl');
+                document.getElementById('pdfPreviewIframe').src = blobUrl;
+                const des = document.getElementById('desainKartu').value;
+                document.getElementById('statusPdf').textContent = `Siap (Desain: ${des.toUpperCase()} • 3×3)`;
+            } catch (e) {
+                console.error(e);
+                document.getElementById('statusPdf').textContent = 'Error: ' + e.message;
+            }
+        }
+
+        async function downloadKartuDepanPDF() {
+            const des = document.getElementById('desainKartu').value;
+            if (!lastGeneratedDocDepan) {
+                lastGeneratedDocDepan = await generateKartuDepanDoc();
+            }
+            lastGeneratedDocDepan.save(`kartu_DEPAN_${des}_sihadir.pdf`);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderKartuDepanPDF();
+        });
+    </script>
+</body>
+
+</html>
