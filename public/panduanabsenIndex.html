@@ -1,0 +1,2568 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Panduan Penggunaan — Sistem Absensi Digital</title>
+
+    <link rel="icon" type="image/png" href="/assets/logo-sihadir.png">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --green: #4a7c59;
+            --green-light: #e8f3ec;
+            --green-mid: #b5d4bf;
+            --amber: #d97706;
+            --amber-light: #fef3c7;
+            --blue: #2563eb;
+            --blue-light: #eff6ff;
+            --red: #dc2626;
+            --red-light: #fef2f2;
+            --purple: #7c3aed;
+            --purple-light: #f5f3ff;
+            --ink: #1a1a2e;
+            --ink-soft: #4a4a6a;
+            --ink-muted: #9090a8;
+            --surface: #f7f8fc;
+            --white: #ffffff;
+            --border: #e2e4f0;
+            --shadow: 0 2px 12px rgba(26, 26, 46, .08);
+            --shadow-md: 0 6px 24px rgba(26, 26, 46, .12);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--surface);
+            color: var(--ink);
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        /* ── HERO ─────────────────────────────────────────── */
+        .hero {
+            background: linear-gradient(135deg, #1a2e1f 0%, #2d4e38 50%, #1a2e1f 100%);
+            color: white;
+            padding: 64px 40px 80px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .hero-inner {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, .12);
+            border: 1px solid rgba(255, 255, 255, .2);
+            border-radius: 100px;
+            padding: 6px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #a3d9b1;
+            margin-bottom: 24px;
+            letter-spacing: .5px;
+        }
+
+        .hero-badge::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4ade80;
+            display: block;
+        }
+
+        .hero h1 {
+            font-size: clamp(26px, 4vw, 42px);
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 16px;
+        }
+
+        .hero h1 span {
+            color: #86efac;
+        }
+
+        .hero p {
+            font-size: 16px;
+            color: rgba(255, 255, 255, .7);
+            max-width: 540px;
+        }
+
+        .hero-meta {
+            margin-top: 32px;
+            display: flex;
+            gap: 32px;
+            flex-wrap: wrap;
+        }
+
+        .hero-meta-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hero-meta-item .label {
+            font-size: 11px;
+            color: rgba(255, 255, 255, .45);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .hero-meta-item .value {
+            font-size: 14px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, .9);
+        }
+
+        /* ── NAV TABS ─────────────────────────────────────── */
+        .tab-nav {
+            background: var(--white);
+            border-bottom: 2px solid var(--border);
+            padding: 0 40px;
+            display: flex;
+            gap: 0;
+            overflow-x: auto;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 18px 20px;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--ink-muted);
+            white-space: nowrap;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            transition: all .2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            color: var(--green);
+        }
+
+        .tab-btn.active {
+            color: var(--green);
+            border-bottom-color: var(--green);
+        }
+
+        .tab-btn .icon {
+            font-size: 16px;
+        }
+
+        /* ── MAIN CONTAINER ───────────────────────────────── */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 24px 80px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeUp .3s ease;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ── SECTION TITLE ────────────────────────────────── */
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .section-title .icon-wrap {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .section-title h2 {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--ink);
+        }
+
+        .section-title p {
+            font-size: 13.5px;
+            color: var(--ink-muted);
+            margin-top: 2px;
+        }
+
+        /* ── ROLE CARDS ───────────────────────────────────── */
+        .roles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            align-items: start;
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .role-card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 24px;
+            border: 2px solid var(--border);
+            transition: all .2s;
+            cursor: pointer;
+            text-align: left;
+            font-family: inherit;
+            width: 100%;
+            display: block;
+        }
+
+        .role-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .role-card .role-icon {
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+
+        .role-card .role-name {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--ink);
+            margin-bottom: 4px;
+        }
+
+        .role-card .role-desc {
+            font-size: 12.5px;
+            color: var(--ink-muted);
+            line-height: 1.5;
+        }
+
+        .role-card .menu-chips {
+            margin-top: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .chip {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 100px;
+            background: var(--green-light);
+            color: var(--green);
+        }
+
+        .chip.amber {
+            background: var(--amber-light);
+            color: var(--amber);
+        }
+
+        .chip.blue {
+            background: var(--blue-light);
+            color: var(--blue);
+        }
+
+        .chip.purple {
+            background: var(--purple-light);
+            color: var(--purple);
+        }
+
+        .chip.red {
+            background: var(--red-light);
+            color: var(--red);
+        }
+
+        /* ── STEPS ────────────────────────────────────────── */
+        .steps {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .step {
+            display: grid;
+            grid-template-columns: 52px 1fr;
+            gap: 0;
+            position: relative;
+        }
+
+        .step:not(:last-child) .step-line::after {
+            content: '';
+            position: absolute;
+            left: 25px;
+            top: 52px;
+            bottom: 0;
+            width: 2px;
+            background: var(--border);
+            z-index: 0;
+        }
+
+        .step-left {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 4px;
+            position: relative;
+        }
+
+        .step-num {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 800;
+            flex-shrink: 0;
+            z-index: 1;
+            position: relative;
+            background: var(--green);
+            color: white;
+        }
+
+        .step-body {
+            padding: 4px 0 32px 20px;
+        }
+
+        .step-body h3 {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--ink);
+            margin-bottom: 6px;
+        }
+
+        .step-body p {
+            font-size: 14px;
+            color: var(--ink-soft);
+        }
+
+        /* ── INFO BOX ─────────────────────────────────────── */
+        .info-box {
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin: 16px 0;
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            font-size: 13.5px;
+        }
+
+        .info-box .ib-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .info-box.green {
+            background: var(--green-light);
+            color: #1f5c35;
+        }
+
+        .info-box.amber {
+            background: var(--amber-light);
+            color: #78350f;
+        }
+
+        .info-box.blue {
+            background: var(--blue-light);
+            color: #1e3a8a;
+        }
+
+        .info-box.red {
+            background: var(--red-light);
+            color: #7f1d1d;
+        }
+
+        /* ── FEATURE GRID ─────────────────────────────────── */
+        .feat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            align-items: start;
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .feat-card {
+            background: var(--white);
+            border-radius: 14px;
+            padding: 20px;
+            border: 1.5px solid var(--border);
+        }
+
+        .feat-card .feat-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .feat-card .feat-ico {
+            font-size: 22px;
+        }
+
+        .feat-card .feat-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .feat-card .feat-body {
+            font-size: 13px;
+            color: var(--ink-soft);
+            line-height: 1.6;
+        }
+
+        .feat-card.clickable {
+            cursor: pointer;
+            text-align: left;
+            font-family: inherit;
+            width: 100%;
+            display: block;
+            transition: all .2s;
+        }
+
+        .feat-card.clickable:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--green);
+        }
+
+        .feat-card .feat-more {
+            margin-top: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--green);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* ── TABLE ────────────────────────────────────────── */
+        .tbl-wrap {
+            overflow-x: auto;
+            margin: 16px 0;
+            border-radius: 12px;
+            border: 1.5px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead tr {
+            background: var(--ink);
+        }
+
+        thead th {
+            padding: 12px 16px;
+            font-size: 12px;
+            font-weight: 700;
+            color: rgba(255, 255, 255, .85);
+            text-align: left;
+            letter-spacing: .5px;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background .15s;
+        }
+
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: var(--surface);
+        }
+
+        tbody td {
+            padding: 11px 16px;
+            font-size: 13.5px;
+            color: var(--ink-soft);
+            vertical-align: top;
+        }
+
+        tbody td:first-child {
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        /* ── WA BUTTONS ───────────────────────────────────── */
+        .wa-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .wa-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px 20px;
+            border-radius: 14px;
+            border: none;
+            cursor: default;
+            min-width: 160px;
+            flex: 1;
+            font-family: inherit;
+            text-align: center;
+        }
+
+        .wa-btn .wa-ico {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .wa-btn .wa-label {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .wa-btn .wa-sublabel {
+            font-size: 11.5px;
+            opacity: .8;
+        }
+
+        .wa-btn.red-btn {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .wa-btn.green-btn {
+            background: #dcfce7;
+            color: #14532d;
+        }
+
+        .wa-btn.blue-btn {
+            background: #dbeafe;
+            color: #1e3a8a;
+        }
+
+        /* ── QR DEMO ──────────────────────────────────────── */
+        .qr-demo {
+            background: var(--white);
+            border-radius: 16px;
+            border: 1.5px solid var(--border);
+            padding: 28px;
+            display: flex;
+            gap: 28px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .qr-box {
+            width: 120px;
+            height: 120px;
+            border-radius: 12px;
+            background: var(--ink);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .qr-box svg {
+            width: 90px;
+            height: 90px;
+        }
+
+        /* ── DIVIDER ──────────────────────────────────────── */
+        .divider {
+            border: none;
+            border-top: 1.5px solid var(--border);
+            margin: 32px 0;
+        }
+
+        /* ── TAG ──────────────────────────────────────────── */
+        .tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: 100px;
+            letter-spacing: .3px;
+        }
+
+        .tag.green {
+            background: var(--green-light);
+            color: var(--green);
+        }
+
+        .tag.amber {
+            background: var(--amber-light);
+            color: var(--amber);
+        }
+
+        .tag.red {
+            background: var(--red-light);
+            color: var(--red);
+        }
+
+        /* ── CODE ─────────────────────────────────────────── */
+        code {
+            font-family: 'DM Mono', monospace;
+            font-size: 12.5px;
+            background: #f1f3fa;
+            padding: 2px 7px;
+            border-radius: 5px;
+            color: var(--purple);
+        }
+
+        /* ── ROLE CARD AS BUTTON ──────────────────────────── */
+        .role-card .role-more {
+            margin-top: 14px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--green);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* ── ROLE DETAIL PAGE ─────────────────────────────── */
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--white);
+            border: 1.5px solid var(--border);
+            color: var(--ink-soft);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 9px 16px;
+            border-radius: 100px;
+            cursor: pointer;
+            margin-bottom: 24px;
+            transition: all .2s;
+        }
+
+        .back-btn:hover {
+            background: var(--surface);
+            color: var(--ink);
+            border-color: var(--ink-muted);
+        }
+
+        .device-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 5px 14px;
+            border-radius: 100px;
+            margin-bottom: 20px;
+        }
+
+        .device-badge.mobile {
+            background: var(--amber-light);
+            color: var(--amber);
+        }
+
+        .device-badge.desktop {
+            background: var(--blue-light);
+            color: var(--blue);
+        }
+
+        .video-embed {
+            border-radius: 18px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #1a2e1f, #0f1a13);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, .5);
+            font-size: 13px;
+            text-align: center;
+            margin: 0 auto 32px;
+            position: relative;
+            padding: 20px;
+        }
+
+        .video-embed .vp-icon {
+            font-size: 32px;
+            display: block;
+            margin-bottom: 10px;
+            opacity: .8;
+        }
+
+        .video-embed.portrait {
+            aspect-ratio: 9 / 16;
+            width: min(90vw, 380px);
+            max-width: 380px;
+            min-height: 460px;
+        }
+
+        .video-embed.landscape {
+            aspect-ratio: 16 / 9;
+            width: min(92vw, 720px);
+            max-width: 720px;
+            min-height: 320px;
+        }
+
+        .video-embed iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            position: absolute;
+            inset: 0;
+        }
+
+        .menu-section {
+            background: var(--white);
+            border-radius: 14px;
+            border: 1.5px solid var(--border);
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .menu-section .ms-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .menu-section .ms-body {
+            font-size: 14px;
+            color: var(--ink-soft);
+        }
+
+        .menu-section .ms-body p {
+            margin-bottom: 8px;
+        }
+
+        .menu-section .ms-body p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* ── FAQ (ACCORDION) ──────────────────────────────── */
+        .faq-list {
+            margin-bottom: 20px;
+        }
+
+        .faq-item {
+            background: var(--white);
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+
+        .faq-item summary {
+            padding: 16px 20px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--ink);
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .faq-item summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .faq-item summary::marker {
+            content: '';
+            display: none;
+        }
+
+        .faq-item summary::after {
+            content: '+';
+            font-size: 22px;
+            font-weight: 400;
+            color: var(--green);
+            flex-shrink: 0;
+            transition: transform .2s;
+            line-height: 1;
+        }
+
+        .faq-item[open] summary::after {
+            transform: rotate(45deg);
+        }
+
+        .faq-item[open] summary {
+            border-bottom: 1px solid var(--border);
+        }
+
+        .faq-item .faq-answer {
+            padding: 14px 20px 18px;
+            font-size: 13.5px;
+            color: var(--ink-soft);
+            line-height: 1.7;
+        }
+
+        /* ── PRINT ────────────────────────────────────────── */
+        @media print {
+            .tab-nav {
+                display: none;
+            }
+
+            .tab-content {
+                display: block !important;
+            }
+
+            .hero {
+                print-color-adjust: exact;
+            }
+
+            .step-num {
+                print-color-adjust: exact;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .hero {
+                padding: 40px 20px 56px;
+            }
+
+            .tab-nav {
+                padding: 0 16px;
+            }
+
+            .container {
+                padding: 24px 16px 60px;
+            }
+
+            .roles-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .wa-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ── HERO ──────────────────────────────────────────────────────── -->
+    <div class="hero">
+        <div class="hero-inner">
+            <div class="hero-badge">
+                <span>Sistem Absensi Digital</span>
+            </div>
+            <h1>Panduan Penggunaan<br><span>Web App Absensi QR Code</span></h1>
+            <p>Dokumen tata cara pemakaian sistem absensi digital berbasis QR Code yang dibangun menggunakan backend Node.js (Express) dan database MySQL.</p>
+            <div class="hero-meta">
+                <div class="hero-meta-item">
+                    <span class="label">Pengembang</span>
+                    <span class="value">Eko Wardoyo, S.Kom.</span>
+                    <span class="value">Muhammad Alif Rido</span>
+                </div>
+                <div class="hero-meta-item">
+                    <span class="label">Instansi</span>
+                    <span class="value">Institusi Pendidikan (SIHADIR)</span>
+                </div>
+                <div class="hero-meta-item">
+                    <span class="label">Platform</span>
+                    <span class="value">Node.js (Express) &amp; MySQL</span>
+                </div>
+                <div class="hero-meta-item">
+                    <span class="label">Versi</span>
+                    <span class="value">v2.0 (Node.js Production)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── TAB NAV ────────────────────────────────────────────────────── -->
+    <div class="tab-nav">
+        <button class="tab-btn active" onclick="switchTab('overview')" id="btn-overview">
+            <span class="icon">🗺️</span> Gambaran Umum
+        </button>
+        <button class="tab-btn" onclick="switchTab('absensi')" id="btn-absensi">
+            <span class="icon">📷</span> Proses Absensi
+        </button>
+    </div>
+
+    <!-- ── MAIN ───────────────────────────────────────────────────────── -->
+    <div class="container">
+
+        <!-- ══════════════ TAB 1: GAMBARAN UMUM ══════════════ -->
+        <div class="tab-content active" id="tab-overview">
+
+            <div class="menu-section">
+                <div class="ms-title">
+                    Link WebApp:
+                    <a href="https://sihadir.example.com/" target="_blank" rel="noopener noreferrer">
+                        https://sihadir.example.com/
+                    </a>
+                </div>
+                <div class="ms-title">📌 Simpan Link Agar Mudah Diakses</div>
+                <div class="ms-body">
+                    <p>Karena berbasis web, disarankan menyimpan link sistem sebagai <strong>bookmark</strong> atau
+                        <strong>shortcut di layar utama HP</strong> agar tidak perlu mengetik/mencari link setiap hari.
+                    </p>
+                </div>
+                <div class="tbl-wrap" style="margin-top:12px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Perangkat / Browser</th>
+                                <th>Cara Menyimpan Shortcut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Android (Chrome)</td>
+                                <td>Buka link → tap menu <strong>⋮</strong> (titik tiga pojok kanan atas) → pilih
+                                    <strong>Tambahkan
+                                        ke Layar Utama / Add to Home screen</strong> → Tambahkan.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>iPhone (Safari)</td>
+                                <td>Buka link → tap ikon <strong>Bagikan / Share</strong> (kotak dengan panah ke atas) →
+                                    pilih
+                                    <strong>Tambah ke Layar Utama / Add to Home Screen</strong> → Tambah.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Komputer / Laptop (Chrome/Edge)</td>
+                                <td>Buka link → klik ikon <strong>⭐ Bintang</strong> di address bar untuk bookmark, atau
+                                    klik menu
+                                    <strong>⋮</strong> → <strong>Sematkan tab / Pin tab</strong> agar selalu terbuka.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+
+            <div class="section-title">
+                <div class="icon-wrap" style="background:#e8f3ec;">🗺️</div>
+                <div>
+                    <h2>Gambaran Umum Sistem</h2>
+                    <p>Apa saja yang bisa dilakukan sistem ini</p>
+                </div>
+            </div>
+
+            <div class="info-box green">
+                <span class="ib-icon">✅</span>
+                <div>Sistem ini berjalan <strong>100% berbasis web</strong> — tidak perlu install aplikasi apapun. Cukup
+                    buka
+                    link URL di browser HP atau komputer, langsung bisa digunakan.</div>
+            </div>
+
+            <div class="feat-grid">
+                <button class="feat-card clickable" onclick="switchTab('absensi')">
+                    <div class="feat-header"><span class="feat-ico">📷</span><span class="feat-title">Absensi via Scan
+                            QR (Dual Mode)</span></div>
+                    <div class="feat-body">Petugas OSIS, Guru Piket, atau Wali Kelas memindai QR Code kartu pelajar
+                        siswa dengan mode <strong>Absen Masuk (Hijau)</strong> dan <strong>Absen Pulang (Oranye)</strong>.
+                        Tersimpan otomatis real-time.</div>
+                    <div class="feat-more">Lihat tata cara Scan QR →</div>
+                </button>
+                <button class="feat-card clickable" onclick="switchTab('absensi')">
+                    <div class="feat-header"><span class="feat-ico">📍</span><span class="feat-title">Absen Mandiri (GPS
+                            Geofence)</span></div>
+                    <div class="feat-body"><strong>Metode Cadangan / Pengurai Antrean:</strong> Siswa presensi dari HP
+                        masing-masing jika antrean gerbang sangat padat atau petugas belum standby, divalidasi dengan
+                        live GPS radius 100m & peta interaktif.</div>
+                    <div class="feat-more">Lihat aturan & tata cara →</div>
+                </button>
+                <button class="feat-card clickable" onclick="switchTab('absensi')">
+                    <div class="feat-header"><span class="feat-ico">📋</span><span class="feat-title">Daftar Hadir &
+                            Jadwal Dinamis</span></div>
+                    <div class="feat-body">Guru mencatat presensi manual per kelas dengan <strong>Banner Jadwal
+                            Operasional interaktif</strong> yang warnanya otomatis berganti mengikuti mode Masuk/Pulang.</div>
+                    <div class="feat-more">Lihat tata cara Input Manual →</div>
+                </button>
+                <button class="feat-card clickable" onclick="switchTab('absensi')">
+                    <div class="feat-header"><span class="feat-ico">🚩</span><span class="feat-title">Anti Titip Absen &
+                            Flag Status</span></div>
+                    <div class="feat-body">Fitur Flag pada Daftar Hadir memungkinkan Guru menangani Anomali Titip Absen
+                        (ubah Hadir jadi Alpa), catatan Sakit UKS, maupun Dispensasi Tugas Luar.</div>
+                    <div class="feat-more">Lihat penanganan Flag Kehadiran →</div>
+                </button>
+                <div class="feat-card">
+                    <div class="feat-header"><span class="feat-ico">🏆</span><span class="feat-title">Leaderboard &
+                            Podium Apresiasi</span></div>
+                    <div class="feat-body">Sistem apresiasi kedisiplinan otomatis dengan <strong>Top 3 Podium Card</strong>
+                        (Emas, Perak, Perunggu) untuk Siswa Terpagi dan Petugas OSIS teraktif.</div>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-header"><span class="feat-ico">🔒</span><span class="feat-title">Keamanan Password
+                            SHA-256</span></div>
+                    <div class="feat-body">Seluruh kata sandi guru & siswa di-hash dengan enkripsi SHA-256. Pembuatan
+                        dan reset password siswa terintegrasi dengan tiket verifikasi fisik ke Admin.</div>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-header"><span class="feat-ico">📡</span><span class="feat-title">Monitoring
+                            Real-Time</span></div>
+                    <div class="feat-body">Pantau siapa saja yang belum absen, terlambat, atau belum pulang secara
+                        langsung per kelas tanpa harus menunggu rekap manual.</div>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-header"><span class="feat-ico">💬</span><span class="feat-title">Forward & Kelola
+                            WhatsApp</span></div>
+                    <div class="feat-body">Kirim notifikasi daftar siswa belum hadir atau belum pulang ke grup wali
+                        murid/paguyuban langsung via WhatsApp Web dengan template custom.</div>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-header"><span class="feat-ico">📊</span><span class="feat-title">Laporan & Rekap
+                            Multi-Sheet</span></div>
+                    <div class="feat-body">Rekapitulasi kehadiran harian, bulanan, per siswa, dan keaktifan petugas.
+                        Dapat diekspor ke format Excel (.xlsx) atau PDF kapan saja.</div>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-header"><span class="feat-ico">🕌</span><span class="feat-title">Absensi Sholat
+                            Berjamaah</span></div>
+                    <div class="feat-body">Modul khusus pencatatan kehadiran sholat Dhuha, Dzuhur, dan Ashar berjamaah
+                        siswa yang terpisah dari absensi kegiatan belajar mengajar.</div>
+                </div>
+            </div>
+
+            <hr class="divider">
+
+            <div class="section-title" style="margin-bottom:16px;">
+                <div class="icon-wrap" style="background:#eff6ff;">👥</div>
+                <div>
+                    <h2>5 Peran Pengguna Utama</h2>
+                    <p>Pilih peran pengguna untuk membuka rincian panduan dan video tutorial lengkap</p>
+                </div>
+            </div>
+
+            <div class="roles-grid">
+                <button class="role-card" style="border-color:#fca5a5;" onclick="showRole('siswa')">
+                    <div class="role-icon">🎒</div>
+                    <div class="role-name">Siswa</div>
+                    <div class="role-desc">Absen mandiri berbasis GPS geofence, menampilkan kartu QR pribadi (bisa offline tanpa kuota), melihat riwayat kehadiran, dan menerima pengumuman sekolah.</div>
+                    <div class="menu-chips">
+                        <span class="chip red">Dashboard</span>
+                        <span class="chip red">Absen Mandiri GPS</span>
+                        <span class="chip red">Kartu Saya (QR)</span>
+                        <span class="chip red">Riwayat Absensi</span>
+                    </div>
+                    <div class="role-more">Lihat panduan Siswa →</div>
+                </button>
+                <button class="role-card" style="border-color:#5eead4;" onclick="showRole('osis')">
+                    <div class="role-icon">🛡️</div>
+                    <div class="role-name">Petugas OSIS</div>
+                    <div class="role-desc">Peran khusus tim penegak disiplin/OSIS untuk memindai barcode QR Code siswa di gerbang (Masuk & Pulang) dengan integrasi otomatis ke Leaderboard.</div>
+                    <div class="menu-chips">
+                        <span class="chip" style="background:#ccfbf1;color:#0f766e;">Scanner QR Gerbang</span>
+                        <span class="chip" style="background:#ccfbf1;color:#0f766e;">Mode Masuk / Pulang</span>
+                        <span class="chip" style="background:#ccfbf1;color:#0f766e;">🏆 Leaderboard</span>
+                    </div>
+                    <div class="role-more">Lihat panduan OSIS →</div>
+                </button>
+                <button class="role-card" style="border-color:#fcd34d;" onclick="showRole('piket')">
+                    <div class="role-icon">📋</div>
+                    <div class="role-name">Guru Piket</div>
+                    <div class="role-desc">Dapat memindai QR dan mengelola daftar hadir <strong>seluruh kelas</strong>, memantau monitoring kehadiran sekolah, banner jadwal, serta rekap bulanan.</div>
+                    <div class="menu-chips">
+                        <span class="chip amber">Daftar Hadir (Semua)</span>
+                        <span class="chip amber">Scanner QR</span>
+                        <span class="chip amber">Absensi Sholat</span>
+                        <span class="chip amber">Monitoring Live</span>
+                        <span class="chip amber">Forward WA</span>
+                    </div>
+                    <div class="role-more">Lihat panduan Guru Piket →</div>
+                </button>
+                <button class="role-card" style="border-color:#93c5fd;" onclick="showRole('walas')">
+                    <div class="role-icon">👩‍🏫</div>
+                    <div class="role-name">Guru (Wali Kelas)</div>
+                    <div class="role-desc">Mengelola presensi kelas, flag anomali/UKS/dispensasi, banner jadwal interaktif, kirim notifikasi pesan, dan rekap untuk <strong>kelas yang diampu</strong>.</div>
+                    <div class="menu-chips">
+                        <span class="chip blue">Daftar Hadir Kelas</span>
+                        <span class="chip blue">Flag Kehadiran</span>
+                        <span class="chip blue">Monitoring Kelas</span>
+                        <span class="chip blue">Kirim Pesan</span>
+                        <span class="chip blue">Kelola WA</span>
+                    </div>
+                    <div class="role-more">Lihat panduan Wali Kelas →</div>
+                </button>
+                <button class="role-card" style="border-color:#c4b5fd;" onclick="showRole('wakep')">
+                    <div class="role-icon">🏫</div>
+                    <div class="role-name">Wakil Kepala Sekolah</div>
+                    <div class="role-desc">Hak akses eksekutif <em>read-only</em> untuk memantau dashboard apresiasi, statistik kehadiran seluruh sekolah, peringkat leaderboard, dan rekap bulanan.</div>
+                    <div class="menu-chips">
+                        <span class="chip purple">Dashboard Eksekutif</span>
+                        <span class="chip purple">🏆 Leaderboard Siswa & OSIS</span>
+                        <span class="chip purple">Laporan Sekolah</span>
+                        <span class="chip purple">Rekap Bulanan</span>
+                    </div>
+                    <div class="role-more">Lihat panduan Wakasek →</div>
+                </button>
+            </div>
+
+            <!-- Area Khusus Administrator (TU / Tim Teknis) -->
+            <div style="margin-top:20px;background:var(--surface);border-radius:14px;border:1.5px dashed var(--border);padding:18px 22px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <div style="width:42px;height:42px;border-radius:12px;background:#e8f3ec;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--green);flex-shrink:0;">🛠️</div>
+                    <div>
+                        <div style="font-size:14px;font-weight:700;color:var(--ink);">Panduan Khusus Administrator & Tim Teknis (TU)</div>
+                        <div style="font-size:12.5px;color:var(--ink-soft);">Konfigurasi master data, upload & kelola foto siswa, tiket reset password, kenaikan kelas & cetak kartu pelajar.</div>
+                    </div>
+                </div>
+                <button onclick="showRole('admin')" class="back-btn" style="margin-bottom:0;background:var(--white);border-color:var(--green);color:var(--green);font-weight:700;box-shadow:var(--shadow-sm);">
+                    Buka Panduan Lengkap Admin →
+                </button>
+            </div>
+
+            <hr class="divider">
+
+            <div class="section-title">
+                <div class="icon-wrap" style="background:#eff6ff;">❓</div>
+                <div>
+                    <h2>FAQ & Panduan Troubleshooting</h2>
+                    <p>Solusi lengkap untuk kendala umum perangkat, browser, GPS, dan akun</p>
+                </div>
+            </div>
+
+            <div class="faq-list">
+                <details class="faq-item">
+                    <summary>🎨 Mengapa tampilan WebApp polos ("HTML Only" tanpa warna/style) dan tombol tidak bisa
+                        ditekan?</summary>
+                    <div class="faq-answer">
+                        Kondisi ini terjadi bila mesin browser di HP siswa tidak berhasil memuat CSS/Tailwind atau
+                        mengalami error pembacaan JavaScript. Berikut penyebab dan cara mengatasinya:
+                        <ol style="margin-left:20px;margin-top:8px;line-height:1.8;">
+                            <li><strong>Update Google Chrome / Android System WebView:</strong> Jika HP memakai Chrome
+                                versi lawas (bawaan pabrik), mesin browser tidak mengenali kode modern sehingga
+                                mematikan seluruh script. Buka <strong>Google Play Store → cari Google Chrome → klik
+                                    Update (Perbarui)</strong>.</li>
+                            <li><strong>Nonaktifkan Private DNS / AdBlocker:</strong> Siswa yang mengaktifkan Private
+                                DNS (seperti <code>dns.adguard.com</code>) atau pemblokir iklan sering kali memblokir
+                                CDN styling pihak ketiga. Masuk ke <em>Pengaturan HP → Jaringan / Koneksi → Private DNS
+                                    → pilih Otomatis / Nonaktif</em>.</li>
+                            <li><strong>Pastikan Tanggal & Jam HP Otomatis:</strong> Jika jam HP berbeda dengan waktu
+                                jaringan, sertifikat keamanan SSL ditolak browser. Aktifkan <em>"Gunakan waktu yang
+                                    disediakan jaringan"</em> di setelan tanggal HP.</li>
+                            <li><strong>Gunakan Browser Modern Lain:</strong> Jika Chrome di HP tidak bisa diperbarui,
+                                gunakan browser alternatif seperti <strong>Microsoft Edge</strong> atau <strong>Opera
+                                    Mobile</strong>.</li>
+                        </ol>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>📍 Mengapa GPS tidak terdeteksi, izin ditolak, atau lokasi terdeteksi jauh (misalnya di
+                        JIS)?</summary>
+                    <div class="faq-answer">
+                        Fitur Absen Mandiri memvalidasi lokasi siswa dalam radius 100m dari SIHADIR. Jika
+                        terjadi kendala:
+                        <ol style="margin-left:20px;margin-top:8px;line-height:1.8;">
+                            <li><strong>Jangan Buka dari Dalam WhatsApp:</strong> Browser bawaan WhatsApp (In-App
+                                Browser) sering mematikan sensor GPS. Salin link dan <strong>buka langsung di aplikasi
+                                    Google Chrome (Android) atau Safari (iPhone)</strong>.</li>
+                            <li><strong>Pengaturan Khusus iPhone (iOS / Safari):</strong> Di iPhone, wajib mengaktifkan
+                                lokasi presisi. Buka <em>Pengaturan iPhone → Privasi & Keamanan → Layanan Lokasi →
+                                    Safari Websites → pilih "Saat Menggunakan App" dan <strong>nyalakan saklar "Lokasi
+                                        Tepat / Precise Location" (WAJIB ON)</strong></em>.</li>
+                            <li><strong>Lokasi Melompat ke Luar Sekolah (misal JIS):</strong> Ini terjadi saat HP berada
+                                di dalam gedung beton tebal sehingga sinyal satelit GPS terhalang dan browser mengambil
+                                lokasi menara internet (IP provider). <em>Solusi:</em> Keluarlah ke area terbuka/dekat
+                                jendela, lalu tap tombol <strong>"Refresh GPS"</strong> pada peta.</li>
+                            <li><strong>Aktifkan Akurasi Tinggi (Android):</strong> Masuk ke <em>Pengaturan HP → Lokasi
+                                    → Layanan Lokasi → Aktifkan "Akurasi Lokasi Google"</em>.</li>
+                        </ol>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>🔑 Mengapa saya tidak bisa login ke akun siswa (NISN tidak terdaftar / Lupa password /
+                        Keterangan sudah membuat password)?</summary>
+                    <div class="faq-answer">
+                        Jika mengalami kendala tidak bisa login, segera <strong>hubungi Admin (Tata Usaha) atau Wali
+                            Kelas</strong>. Berikut panduan langkahnya:
+                        <ul style="margin-left:20px;margin-top:6px;line-height:1.8;">
+                            <li><strong>NISN Tidak Terdaftar:</strong> Hubungi Admin (TU) untuk memastikan data NISN,
+                                nama, dan kelas Anda sudah dimasukkan dengan benar ke dalam master data database siswa.
+                            </li>
+                            <li><strong>Lupa Kata Sandi:</strong> Klik tombol <strong>"Buat / Lupa Password?"</strong>
+                                pada halaman login siswa → masukkan tanggal lahir & password baru yang diinginkan → lalu
+                                <strong>konfirmasikan langsung ke Admin (TU) atau Wali Kelas</strong> agar permohonan
+                                tiket reset password Anda segera disetujui.
+                            </li>
+                            <li><strong>Siswa Baru Muncul Keterangan "Sudah Membuat Password":</strong> Hal ini bisa
+                                terjadi jika akun telah terisi kata sandi default atau format data lama. Hubungi Admin
+                                (TU) untuk melakukan reset atau pengosongan kata sandi agar Anda bisa membuat password
+                                baru dari awal.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>📶 Apakah siswa harus memiliki kuota internet saat scan kartu di gerbang?</summary>
+                    <div class="faq-answer">
+                        <strong>Sama sekali tidak perlu kuota internet!</strong> HP siswa hanya bertugas menampilkan
+                        gambar barcode QR Code di layar.
+                        <ul style="margin-left:20px;margin-top:6px;line-height:1.8;">
+                            <li><strong>Bisa Offline 100%:</strong> Cukup ambil <strong>Screenshot (tangkapan
+                                    layar)</strong> kartu pelajar Anda dari menu <em>Kartu Saya</em> satu kali saja,
+                                lalu simpan fotonya di Galeri HP / jadikan foto favorit.</li>
+                            <li><strong>Praktis & Cepat:</strong> Saat tiba di gerbang, langsung buka foto screenshot
+                                tersebut dari Galeri tanpa perlu menyalakan data seluler ataupun login ke web.</li>
+                            <li><strong>Koneksi Internet:</strong> Yang membutuhkan internet hanyalah HP Petugas OSIS /
+                                Guru Piket yang memindai untuk mengirim data presensi ke server.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>⏱️ Siswa sudah di-scan oleh Petugas di gerbang, kenapa jam absen belum muncul di HP siswa?
+                    </summary>
+                    <div class="faq-answer">
+                        Data presensi yang dicatat oleh petugas langsung tersimpan ke database MySQL server secara instan
+                        (&lt; 15ms). Namun agar menghemat kuota dan baterai HP siswa, halaman di browser tidak memuat ulang
+                        otomatis setiap detik. Siswa cukup <strong>menekan tombol Refresh / Muat Ulang di browser HP</strong>
+                        atau membuka kembali menu Riwayat Absensi untuk melihat status kehadiran terbarunya.
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>📷 Mengapa kamera scanner QR tidak mau terbuka?</summary>
+                    <div class="faq-answer">
+                        Kamera scanner terbuka melalui jendela baru. Pastikan browser Anda <strong>mengizinkan Pop-up
+                            dan Pengalihan (Redirect)</strong> serta mengizinkan akses kamera untuk situs web absensi
+                        digital pada pengaturan situs browser.
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>🚪 Kenapa akun tiba-tiba ter-logout sendiri?</summary>
+                    <div class="faq-answer">
+                        Sistem menerapkan keamanan sesi tunggal per browser. Jika Anda login akun lain (misal login
+                        Admin lalu login Siswa di tab lain pada browser yang sama), sesi sebelumnya akan digantikan
+                        otomatis. Gunakan mode <strong>Incognito / Tab Samaran</strong> atau browser terpisah jika perlu
+                        membuka lebih dari satu akun secara bersamaan.
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>🚩 Bagaimana cara mengetahui dan mencegah siswa titip absen?</summary>
+                    <div class="faq-answer">
+                        Gunakan fitur <strong>Anomali</strong> pada menu Daftar Hadir. Guru mata pelajaran jam pertama
+                        disarankan memanggil ulang siswa secara fisik di kelas. Jika ada siswa berstatus Hadir namun
+                        fisiknya tidak ada, klik tombol <strong>A (Anomali)</strong> pada baris siswa tersebut untuk
+                        mengubah statusnya menjadi Alpa seketika.
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>📊 Kenapa laporan Excel sulit di-download langsung dari HP?</summary>
+                    <div class="faq-answer">
+                        Untuk hasil terbaik dan tata letak tabel yang rapi, ekspor laporan Excel dan cetak kartu pelajar
+                        sangat direkomendasikan melalui <strong>Komputer / Laptop</strong>. Jika terpaksa menggunakan
+                        HP, pastikan telah menginstal aplikasi pembaca spreadsheet (seperti <em>Microsoft Excel</em>,
+                        <em>Google Sheets</em>, atau <em>WPS Office</em>) dari Play Store / App Store.
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>🚦 Bagaimana performa sistem saat jam sibuk kedatangan pagi hari (06:45 – 07:15)?
+                    </summary>
+                    <div class="faq-answer">
+                        Sistem saat ini sudah <strong>dimigrasikan ke Node.js (Express) &amp; Database MySQL berkecepatan tinggi</strong>,
+                        sehingga batasan antrean lama (Google Apps Script) sudah teratasi. Arsitektur asynchronous non-blocking
+                        I/O mampu memproses ratusan scan barcode QR per menit dengan response time query di bawah 15ms.
+                        Untuk kelancaran arus gerbang, sekolah tetap menerapkan metode <strong>Hybrid</strong>: multi-pos scanner
+                        oleh Petugas OSIS/Piket di gerbang dan Absen Mandiri GPS untuk siswa yang datang pagi buta.
+                    </div>
+                </details>
+            </div>
+
+        </div><!-- /tab-overview -->
+
+        <!-- ══════════════ TAB 3: PROSES ABSENSI ══════════════ -->
+        <div class="tab-content" id="tab-absensi">
+
+            <button class="back-btn" onclick="switchTab('overview')">← Kembali ke Gambaran Umum</button>
+
+            <div class="section-title">
+                <div class="icon-wrap" style="background:#e8f3ec;">📷</div>
+                <div>
+                    <h2>3 Metode Presensi Harian</h2>
+                    <p>Pilihan cara input kehadiran siswa yang fleksibel dan terintegrasi</p>
+                </div>
+            </div>
+
+            <!-- Cara 1: Scan QR -->
+            <div
+                style="background:var(--white);border-radius:16px;border:1.5px solid var(--border);padding:24px;margin-bottom:20px;">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+                    <span
+                        style="background:#e8f3ec;color:var(--green);font-size:13px;font-weight:700;padding:4px 12px;border-radius:100px;">METODE
+                        1 (UTAMA / DIREKOMENDASIKAN)</span>
+                    <span style="font-size:16px;font-weight:800;">📷 Scan Barcode QR Code (Gerbang Masuk & Pulang)</span>
+                </div>
+                <p style="font-size:14px;color:var(--ink-soft);margin-bottom:16px;"><strong>Prosedur Standar Harian:</strong> Petugas OSIS atau Guru Piket memindai barcode QR Code pada kartu pelajar siswa (fisik / screenshot galeri HP) saat siswa tiba di gerbang pagi maupun kepulangan sore.</p>
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-left">
+                            <div class="step-num" style="background:var(--green);font-size:12px;">1</div>
+                            <div class="step-line"></div>
+                        </div>
+                        <div class="step-body" style="padding-bottom:16px;">
+                            <h3>Pilih Mode Sesi: Absen Masuk / Absen Pulang</h3>
+                            <p>Buka scanner atau Daftar Hadir. Gunakan slider toggle untuk memilih mode:
+                                <br><span class="tag green" style="margin-top:4px;">🟢 Absen Masuk (Hijau)</span>: <code>06:00 – 07:15 WIB</code> (Batas Gerbang: <code>07:30 WIB</code>).
+                                <br><span class="tag amber" style="margin-top:4px;">🟠 Absen Pulang (Oranye)</span>: <code>15:00 – 17:00 WIB</code> (Tutup Sistem: <code>18:00 WIB</code>).
+                                <br>Banner jadwal operasional otomatis menyesuaikan warna (hijau/oranye) secara interaktif.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-left">
+                            <div class="step-num" style="background:var(--green);font-size:12px;">2</div>
+                            <div class="step-line"></div>
+                        </div>
+                        <div class="step-body" style="padding-bottom:16px;">
+                            <h3>Buka Kamera Scanner QR & Izinkan Akses</h3>
+                            <p>Klik tombol <strong>📷 Buka Scanner QR / Buka Kamera Live</strong> → klik <strong>Izinkan / Allow</strong> saat browser meminta izin kamera. Kamera belakang HP/laptop akan aktif otomatis.</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-left">
+                            <div class="step-num" style="background:var(--green);font-size:12px;">3</div>
+                            <div class="step-line"></div>
+                        </div>
+                        <div class="step-body" style="padding-bottom:16px;">
+                            <h3>Arahkan Kamera ke QR Code Siswa</h3>
+                            <p>Siswa menunjukkan barcode QR kartu pelajar — bisa lewat web, <strong>foto screenshot di galeri HP (offline tanpa kuota)</strong>, atau kartu fisik. Arahkan kamera ke QR Code hingga terbaca.</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-left">
+                            <div class="step-num" style="background:var(--green);font-size:12px;">4</div>
+                        </div>
+                        <div class="step-body" style="padding-bottom:0;">
+                            <h3>Pencatatan Kehadiran Otomatis & Multi-Scanner Lock</h3>
+                            <p>Sistem langsung menyimpan jam presensi (Tepat Waktu / Terlambat / Jam Pulang) secara real-time ke database MySQL dan mengakumulasikan skor poin petugas ke <strong>Leaderboard OSIS</strong>.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cara 2: Absen Mandiri GPS -->
+            <div
+                style="background:var(--white);border-radius:16px;border:1.5px solid var(--border);padding:24px;margin-bottom:20px;">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+                    <span
+                        style="background:#eff6ff;color:var(--blue);font-size:13px;font-weight:700;padding:4px 12px;border-radius:100px;">METODE
+                        2 (CADANGAN / PENGURAI ANTREAN)</span>
+                    <span style="font-size:16px;font-weight:800;">📍 Absen Mandiri Siswa (Live GPS Geofence)</span>
+                </div>
+                <div class="info-box amber" style="margin-bottom:16px;">
+                    <span class="ib-icon">⚠️</span>
+                    <div><strong>Ketentuan Jam & Penggunaan Absen Mandiri:</strong><br>
+                        Fitur ini difungsikan khusus sebagai <strong>cadangan darurat saat petugas/OSIS scanner belum atau tidak bertugas di gerbang</strong>, dengan jadwal pembatasan otomatis:
+                        <ul style="margin-top:6px;margin-left:18px;line-height:1.6;">
+                            <li>🌅 <strong>Sesi Masuk (Pagi Buta):</strong> Dibuka pukul <code>04:30 – 05:50 WIB</code> (sebelum pos gerbang aktif).</li>
+                            <li>🌇 <strong>Sesi Pulang (Sore/Ekskul):</strong> Dibuka pukul <code>17:00 – 18:00 WIB</code> (setelah pos gerbang bubar).</li>
+                        </ul>
+                        Di luar jam di atas (termasuk jam kedatangan reguler <code>06:00 – 07:15 WIB</code>), tombol absen mandiri otomatis terkunci dan sistem akan mengarahkan siswa untuk <strong>Scan Barcode QR di pos gerbang</strong>.
+                    </div>
+                </div>
+                <p style="font-size:14px;color:var(--ink-soft);margin-bottom:16px;">Langkah melakukan presensi mandiri saat berada di lingkungan sekolah (radius ≤ 100m) pada jam operasionalnya:</p>
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-left">
+                            <div class="step-num" style="background:var(--blue);font-size:12px;">1</div>
+                            <div class="step-line"></div>
+                        </div>
+                        <div class="step-body" style="padding-bottom:16px;">
+                            <h3>Buka Menu Absen Mandiri di HP</h3>
+                            <p>Login sebagai Siswa → buka menu <strong>Absen Mandiri</strong> di dashboard. Sistem otomatis menentukan sesi (Masuk/Pulang) yang aktif sesuai waktu saat ini.</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-left">
+                            <div class="step-num" style="background:var(--blue);font-size:12px;">2</div>
+                            <div class="step-line"></div>
+                        </div>
+                        <div class="step-body" style="padding-bottom:16px;">
+                            <h3>Izinkan Lokasi / GPS HP</h3>
+                            <p>Klik <strong>Izinkan / Allow</strong> saat browser meminta akses lokasi. Pastikan <em>Precise Location</em> di HP dalam keadaan aktif.</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-left">
+                            <div class="step-num" style="background:var(--blue);font-size:12px;">3</div>
+                            <div class="step-line"></div>
+                        </div>
+                        <div class="step-body" style="padding-bottom:16px;">
+                            <h3>Verifikasi Radius Peta Geofence</h3>
+                            <p>Peta interaktif Leaflet akan mendeteksi posisi Anda. Jika berada di area sekolah (radius ≤ 100m), status indikator akan valid hijau dan tombol presensi menjadi aktif.</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-left">
+                            <div class="step-num" style="background:var(--blue);font-size:12px;">4</div>
+                        </div>
+                        <div class="step-body" style="padding-bottom:0;">
+                            <h3>Kirim Presensi Sekarang</h3>
+                            <p>Tekan tombol <strong>"Kirim Absen Sekarang"</strong>. Data kehadiran langsung terkirim dan tercatat ke database sistem.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cara 3: Daftar Hadir Manual -->
+            <div
+                style="background:var(--white);border-radius:16px;border:1.5px solid var(--border);padding:24px;margin-bottom:20px;">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+                    <span
+                        style="background:#fef3c7;color:var(--amber);font-size:13px;font-weight:700;padding:4px 12px;border-radius:100px;">METODE
+                        3</span>
+                    <span style="font-size:16px;font-weight:800;">📋 Daftar Hadir Manual (Per Kelas)</span>
+                </div>
+                <p style="font-size:14px;color:var(--ink-soft);margin-bottom:16px;">Guru Wali Kelas atau Guru Piket mencatat kehadiran manual per siswa di kelas (Hadir, Sakit, Izin, Alpa) dengan banner jadwal dinamis.</p>
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-left">
+                            <div class="step-num" style="background:var(--amber);font-size:12px;">1</div>
+                            <div class="step-line"></div>
+                        </div>
+                        <div class="step-body" style="padding-bottom:16px;">
+                            <h3>Buka Menu Daftar Hadir</h3>
+                            <p>Login sebagai Guru/Piket/Admin → klik menu <strong>Daftar Hadir</strong> → pilih kelas, tanggal, dan mode sesi (Absen Masuk / Absen Pulang).</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-left">
+                            <div class="step-num" style="background:var(--amber);font-size:12px;">2</div>
+                            <div class="step-line"></div>
+                        </div>
+                        <div class="step-body" style="padding-bottom:16px;">
+                            <h3>Atur Status Kehadiran</h3>
+                            <p>Pilih status untuk masing-masing siswa: <span class="tag green">Hadir</span> <span class="tag amber">Sakit</span> <span class="tag amber">Izin</span> <span class="tag red">Alpa</span>.</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-left">
+                            <div class="step-num" style="background:var(--amber);font-size:12px;">3</div>
+                        </div>
+                        <div class="step-body" style="padding-bottom:0;">
+                            <h3>Simpan Daftar Hadir</h3>
+                            <p>Klik tombol <strong>💾 Kirim Absensi / Simpan</strong> untuk menyimpan seluruh data kehadiran kelas ke database.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="divider">
+
+            <div class="section-title" style="margin-bottom:16px;">
+                <div class="icon-wrap" style="background:#fee2e2;">🚩</div>
+                <div>
+                    <h2>Fitur FLAG Kehadiran & Anti Titip Absen</h2>
+                    <p>Penanganan anomali titip absen, siswa sakit di UKS, dan dispensasi dinas</p>
+                </div>
+            </div>
+            <p style="font-size:14px;color:var(--ink-soft);margin-bottom:16px;">Pada tabel Daftar Hadir, Guru dapat menekan tombol <strong>🚩 Flag</strong> pada siswa yang berstatus Hadir untuk memberikan penanganan status khusus:</p>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-left">
+                        <div class="step-num" style="background:#dc2626;font-size:12px;">1</div>
+                        <div class="step-line"></div>
+                    </div>
+                    <div class="step-body" style="padding-bottom:16px;">
+                        <h3>🚩 1. ANOMALI (Anti Titip Absen)</h3>
+                        <p>Mengubah status siswa dari Hadir menjadi <strong>Alpa</strong> jika saat dicek fisik di kelas ternyata tidak ada (indikasi menitipkan kartu/HP ke teman).</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-left">
+                        <div class="step-num" style="background:#f59e0b;font-size:12px;">2</div>
+                        <div class="step-line"></div>
+                    </div>
+                    <div class="step-body" style="padding-bottom:16px;">
+                        <h3>🤒 2. SAKIT DI SEKOLAH (UKS)</h3>
+                        <p>Status tetap tercatat <strong>Hadir</strong>, tetapi diberi keterangan medis khusus (misal: demam istirahat di UKS / dijemput pulang oleh orang tua).</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-left">
+                        <div class="step-num" style="background:#3b82f6;font-size:12px;">3</div>
+                    </div>
+                    <div class="step-body" style="padding-bottom:0;">
+                        <h3>🏛️ 3. KEGIATAN LUAR (Dispensasi)</h3>
+                        <p>Status tetap <strong>Hadir</strong>, disertai catatan tugas dinas/lomba resmi sekolah (misal: Lomba LKS, Paskibra, OSIS, Pramuka).</p>
+                    </div>
+                </div>
+            </div>
+            <div class="info-box red" style="margin-top:12px;">
+                <span class="ib-icon">⚠️</span>
+                <div>Penetapan Flag Anomali langsung tersimpan ke database MySQL. Jam kedatangan awal tetap tersimpan dalam log sebagai rekam jejak investigasi ketertiban.</div>
+            </div>
+
+        </div><!-- /tab-absensi -->
+
+
+        <!-- ══════════════ ROLE DETAIL: SISWA ══════════════ -->
+        <div class="tab-content" id="tab-role-siswa">
+            <button class="back-btn" onclick="switchTab('overview')">← Kembali ke Gambaran Umum</button>
+
+            <div class="section-title">
+                <div class="icon-wrap" style="background:#fef2f2;">🎒</div>
+                <div>
+                    <h2>Panduan Peran: Siswa</h2>
+                    <p>Cara login, pembuatan kata sandi, absen mandiri GPS, kartu digital, dan notifikasi</p>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">🔐 Login & Pembuatan Kata Sandi</div>
+                <div class="ms-body">
+                    <p><strong>1. Masukkan NIS / NISN:</strong> Ketik nomor NISN (atau NIS untuk kelas 10) di kolom
+                        login siswa → klik <strong>Login Siswa</strong>.</p>
+                    <p><strong>2. Konfirmasi Identitas:</strong> Sistem akan menampilkan Nama, NISN, dan Kelas Anda.
+                        Pastikan data sudah sesuai.</p>
+                    <p><strong>3. Buat Password Pertama Kali:</strong> Jika baru pertama kali login, buat kata sandi
+                        pribadi (8–16 karakter) dan konfirmasi. Password akan langsung diamankan dengan enkripsi
+                        SHA-256.</p>
+                    <p><strong>4. Lupa Kata Sandi:</strong> Klik tombol <strong>"Buat / Lupa Password?"</strong> → pilih
+                        tanggal lahir Anda dan masukkan password baru → sistem akan mengirimkan tiket permohonan ke
+                        Admin. Konfirmasikan langsung ke Admin/Wali Kelas untuk persetujuan.</p>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">🪪 Kartu Saya (Kartu Absen Digital & Foto Profil) — <em>Metode Utama</em></div>
+                <div class="ms-body">
+                    <p>Menampilkan <strong>Kartu Absen Digital Modern</strong> lengkap dengan <strong>Foto Profil
+                            Siswa</strong>, NISN, Kelas, status siswa aktif, dan <strong>Barcode QR pribadi</strong>.
+                    </p>
+                    <p><strong>Cara Pakai di Gerbang:</strong> Tunjukkan barcode QR ke scanner Petugas OSIS / Guru Piket
+                        di gerbang sekolah hingga berbunyi/terkonfirmasi hadir.</p>
+
+                    <div class="info-box green" style="margin-top:12px;margin-bottom:12px;">
+                        <span class="ib-icon">📸</span>
+                        <div><strong>Fitur "Simpan Offline" (Bisa Absen 100% Tanpa Kuota):</strong><br>
+                            Siswa <strong>tidak perlu menyalakan data seluler/kuota internet</strong> setiap pagi di
+                            gerbang!
+                            <ol style="margin-top:6px;margin-left:18px;line-height:1.6;">
+                                <li>Buka menu <strong>Kartu Saya</strong> sekali saat ada koneksi (WiFi/data).</li>
+                                <li>Tekan tombol hijau <strong>📸 Simpan Offline</strong> atau langsung
+                                    <strong>Screenshot (Tangkapan Layar)</strong> kartu tersebut.
+                                </li>
+                                <li>Simpan hasil screenshot di <strong>Galeri HP / Album Favorit</strong>.</li>
+                                <li>Saat tiba di gerbang, cukup buka foto dari Galeri lalu scan ke kamera petugas.
+                                    Barcode QR pada foto screenshot berlaku selamanya!</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">📍 Absen Mandiri (Live GPS Geofence) — <em>Metode Cadangan</em></div>
+                <div class="ms-body">
+                    <div class="info-box blue" style="margin-top:4px;margin-bottom:14px;">
+                        <span class="ib-icon">⏰</span>
+                        <div><strong>Jadwal Operasional Absen Mandiri:</strong><br>
+                            Fitur ini hanya dibuka khusus saat petugas scanner gerbang belum/tidak bertugas:
+                            <ul style="margin-top:6px;margin-left:18px;line-height:1.6;">
+                                <li>🌅 <strong>Sesi Masuk (Pagi Buta):</strong> <code>04:30 – 05:50 WIB</code></li>
+                                <li>🌇 <strong>Sesi Pulang (Sore/Ekskul):</strong> <code>16:00 – 18:00 WIB</code></li>
+                            </ul>
+                            <em>Catatan: Pemindaian pulang (baik di gerbang maupun GPS mandiri) secara otomatis ditolak
+                                sebelum jam operasional kepulangan resmi sekolah dimulai (pukul 15:00 WIB).</em>
+                        </div>
+                    </div>
+                    <p>Langkah presensi mandiri saat berada di area SIHADIR (pada jam operasionalnya):</p>
+                    <ol style="margin-left:20px;margin-top:6px;line-height:1.8;">
+                        <li>Buka menu <strong>Absen Mandiri</strong> di dashboard siswa. Sistem otomatis memilih sesi
+                            (Masuk/Pulang).</li>
+                        <li>Izinkan akses lokasi/GPS pada browser HP Anda dengan saklar <em>Precise Location</em> aktif.
+                        </li>
+                        <li>Peta interaktif akan mengukur jarak ke pusat sekolah. Jika berada dalam batas toleransi
+                            radius (≤ 100m), tombol <strong>"Kirim Absen Sekarang"</strong> akan aktif.</li>
+                        <li>Tekan tombol untuk mengirim presensi mandiri.</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">💬 Kritik & Saran (Pusat Tiket Masukan Siswa)</div>
+                <div class="ms-body">
+                    <p>Siswa dapat menyampaikan saran perbaikan, kendala aplikasi, atau pertanyaan ke pihak sekolah:</p>
+                    <ul style="margin-left:20px;margin-top:6px;line-height:1.8;">
+                        <li><strong>Riwayat Masukan:</strong> Seluruh tiket masukan yang pernah dikirim akan tercatat
+                            dengan <strong>ID Tiket</strong> unik (misal <code>#TKT-FDB-A1B2</code>) beserta status
+                            tanggapannya (<em>Menunggu Respon / Ditanggapi / Selesai</em>).</li>
+                        <li><strong>Batasan Kirim:</strong> Setiap siswa dapat mengirim maksimal <strong>1 masukan per
+                                hari</strong> untuk mencegah spam.</li>
+                        <li><strong>Balasan Admin:</strong> Jika Admin membalas masukan, siswa akan menerima notifikasi
+                            pesan personal pada akunnya.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">🕘 Riwayat Absensi</div>
+                <div class="ms-body">
+                    <p>Menampilkan histori presensi lengkap dari hari ke hari — status Hadir, Terlambat (beserta menit
+                        keterlambatan), Sakit, Izin, atau Alpa beserta jam masuk dan jam pulang.</p>
+                </div>
+                <div class="info-box amber">
+                    <span class="ib-icon">⚠️</span>
+                    <div>Kalau status berubah menjadi <strong>Alpa</strong> padahal merasa sudah scan QR di gerbang,
+                        kemungkinan Guru menandai sebagai <strong>Anomali</strong> saat pengecekan fisik di kelas
+                        (indikasi titip absen). Silakan konfirmasi ke Wali Kelas.</div>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">🔔 Notifikasi & Pengumuman</div>
+                <div class="ms-body">
+                    <p>Pengumuman penting dari pihak sekolah atau wali kelas akan muncul di sini. Ikon lonceng hijau di
+                        pojok kanan atas akan menampilkan tanda notifikasi baru.</p>
+                </div>
+            </div>
+
+            <span class="device-badge mobile">📱 Video Panduan — Peran Siswa</span>
+
+            <div class="video-embed portrait">
+                <iframe src="https://www.youtube.com/embed/EyNMGaqO4A4" title="Video Panduan Siswa" frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen></iframe>
+            </div>
+        </div><!-- /tab-role-siswa -->
+
+
+        <!-- ══════════════ ROLE DETAIL: PETUGAS OSIS ══════════════ -->
+        <div class="tab-content" id="tab-role-osis">
+            <button class="back-btn" onclick="switchTab('overview')">← Kembali ke Gambaran Umum</button>
+
+            <div class="section-title">
+                <div class="icon-wrap" style="background:#ccfbf1;">🛡️</div>
+                <div>
+                    <h2>Panduan Peran: Petugas OSIS</h2>
+                    <p>Pemindaian barcode QR Code siswa di gerbang sekolah (Masuk & Pulang) secara cepat, aman, dan
+                        terarah</p>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">🔐 Login Petugas OSIS</div>
+                <div class="ms-body">
+                    <p>Login menggunakan <strong>username & password</strong> khusus akun Petugas OSIS yang telah
+                        didaftarkan oleh Admin.</p>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">📷 Scanner QR Code Gerbang (Piket Masuk & Pulang)</div>
+                <div class="ms-body">
+                    <p>Petugas OSIS bertugas memindai kartu siswa saat jam kedatangan pagi maupun kepulangan sore:</p>
+                    <ol style="margin-left:20px;margin-top:6px;line-height:1.8;">
+                        <li>Klik tombol <strong>📷 Buka Scanner QR</strong> pada dashboard untuk membuka kamera
+                            pemindai.</li>
+                        <li>Izinkan akses kamera perangkat. Disarankan menggunakan kamera belakang dengan pencahayaan
+                            yang cukup.</li>
+                        <li>Arahkan kamera ke barcode QR Code pada kartu pelajar fisik atau layar HP siswa.</li>
+                        <li><strong>Pencatatan Otomatis Real-time:</strong> Sistem otomatis mengenali status siswa:
+                            <ul style="margin-left:15px;margin-top:4px;">
+                                <li><strong>Pagi Hari:</strong> Mencatat jam kedatangan (Tepat Waktu / Terlambat) secara
+                                    langsung.</li>
+                                <li><strong>Sore Hari:</strong> Mencatat jam kepulangan siswa secara otomatis pada jam
+                                    pulang yang diizinkan.</li>
+                            </ul>
+                        </li>
+                        <li>Setiap pemindaian berhasil akan langsung menampilkan konfirmasi nama, kelas, jam presisi,
+                            dan scanner langsung siap memindai siswa berikutnya.</li>
+                    </ol>
+                </div>
+                <div class="info-box green">
+                    <span class="ib-icon">💡</span>
+                    <div><strong>Multi-Scanner Anti-Bentrok:</strong> Sistem kini dilengkapi <em>Lock Protection</em>
+                        cerdas. Sebanyak 4 hingga 12+ petugas OSIS dapat men-scan antrean secara bersamaan di berbagai
+                        gerbang tanpa risiko data hilang atau bertabrakan di database.</div>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">⌨️ Input Manual NISN (Alternatif Kartu Rusak)</div>
+                <div class="ms-body">
+                    <p>Jika barcode kartu siswa pudar, rusak, atau kamera HP mengalami kendala fokus, petugas OSIS dapat
+                        mengetikkan <strong>Nomor Induk Siswa Nasional (NISN)</strong> pada kolom input manual lalu
+                        tekan <strong>Submit/Enter</strong>. Kehadiran akan langsung tercatat dan tetap terhitung
+                        sebagai poin keaktifan petugas.</p>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">🏆 Apresiasi & Leaderboard Keaktifan OSIS</div>
+                <div class="ms-body">
+                    <p>Seluruh pemindaian (baik scan pagi maupun scan pulang sore) akan otomatis diakumulasikan ke
+                        <strong>Leaderboard Kesiswaan</strong>. Petugas OSIS paling aktif akan diapresiasi pada
+                        <strong>Top 3 Podium Card</strong> (🥇 Juara 1 Emas, 🥈 Juara 2 Perak, 🥉 Juara 3 Perunggu)
+                        sebagai bentuk penghargaan atas dedikasi menjaga ketertiban sekolah.
+                    </p>
+                </div>
+            </div>
+        </div><!-- /tab-role-osis -->
+
+
+        <!-- ══════════════ ROLE DETAIL: GURU PIKET ══════════════ -->
+        <div class="tab-content" id="tab-role-piket">
+            <button class="back-btn" onclick="switchTab('overview')">← Kembali ke Gambaran Umum</button>
+
+            <div class="section-title">
+                <div class="icon-wrap" style="background:#fef3c7;">📋</div>
+                <div>
+                    <h2>Panduan Peran: Guru Piket</h2>
+                    <p>Cara memindai QR, mengisi daftar hadir, dan monitoring seluruh kelas</p>
+                </div>
+            </div>
+
+            <span class="device-badge mobile">📱 Video Panduan — Peran Piket</span>
+
+            <div class="menu-section">
+                <div class="ms-title">🔐 Login</div>
+                <div class="ms-body">
+                    <p>Login menggunakan <strong>username & password</strong> yang telah dibuatkan oleh Admin (TU). Jika
+                        lupa
+                        password, hubungi Admin untuk direset.</p>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">🏠 Dashboard</div>
+                <div class="ms-body">
+                    <p>Ringkasan kehadiran hari ini dari <strong>semua kelas</strong> (tidak terbatas kelas tertentu),
+                        karena
+                        Guru Piket bertugas mengawasi kehadiran seluruh siswa di sekolah.</p>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">✅ Daftar Hadir</div>
+                <div class="ms-body">
+                    <p>Pilih dulu kelas & tanggal, lalu pilih mode <strong>Absen Masuk</strong> atau <strong>Absen
+                            Pulang</strong> (tombol toggle).</p>
+                    <p><strong>Cara 1 — Scan QR (direkomendasikan):</strong> klik <strong>📷 Buka Kamera Live</strong> →
+                        izinkan akses kamera & pop-up → arahkan kamera ke QR Code siswa. Begitu terdeteksi, kehadiran
+                        <strong>langsung otomatis tersimpan ke database saat itu juga</strong> — tidak perlu klik tombol
+                        simpan/kirim lagi setelah scan.
+                    </p>
+                    <p><strong>Cara 2 — Input manual:</strong> ketik NISN di kolom input manual (kalau kamera
+                        bermasalah/cahaya
+                        kurang), atau klik langsung nama siswa di tabel untuk set status Hadir/Sakit/Izin/Alpa, klik
+                        <strong>Tandai Semua</strong> kalau semua hadir, lalu klik <strong>💾 Kirim Absensi</strong> —
+                        tombol ini
+                        hanya diperlukan untuk metode input manual, bukan untuk hasil scan QR.
+                    </p>
+                </div>
+                <div class="info-box red">
+                    <span class="ib-icon">🚩</span>
+                    <div><strong>Fitur Anomali (Anti Titip Absen):</strong> ada kolom <strong>Anomali</strong> di
+                        sebelah kiri
+                        kolom Status. Kalau ada siswa berstatus Hadir tapi ternyata tidak ada secara fisik saat
+                        dipanggil ulang,
+                        klik tombol <strong>A</strong> pada baris siswa tersebut untuk mengubah statusnya jadi Alpa.
+                        Detail
+                        lengkapnya ada di tab <strong>Proses Absensi</strong>.</div>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">🕌 Absensi Sholat</div>
+                <div class="ms-body">
+                    <p>Mencatat kehadiran sholat berjamaah siswa (misal Sholat Dhuha, Dzuhur berjamaah), terpisah dari
+                        absensi harian. Input dilakukan per kelas dan per waktu sholat yang dipilih.</p>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">📡 Monitoring</div>
+                <div class="ms-body">
+                    <p>Memantau kehadiran <strong>semua kelas</strong> secara real-time dengan filter: Semua/Hadir,
+                        Belum
+                        Absen, Terlambat, Belum Pulang, Sakit/Izin/Alpa. Kolom <strong>Keterangan Waktu</strong>
+                        otomatis
+                        menampilkan <em>"Terlambat X menit"</em> kalau siswa datang melewati jam yang dikonfigurasi
+                        Admin, atau
+                        <em>"Pulang Cepat"</em> kalau pulang lebih awal dari jadwal.
+                    </p>
+                    <p>Saat filter <strong>Belum Absen</strong> atau <strong>Belum Pulang</strong> aktif, muncul tombol
+                        <strong>Forward WA</strong> untuk mengirim daftar nama tersebut ke grup wali murid (via WhatsApp
+                        Web,
+                        Copy Template, atau Broadcast Gateway/WABLAS yang masih dalam pengembangan). Filter Belum Pulang
+                        hanya
+                        menampilkan siswa yang <strong>sudah tercatat datang</strong> tapi belum pulang — siswa
+                        Sakit/Izin/Alpa
+                        tidak ikut muncul di sini.
+                    </p>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">📅 Rekap Bulanan</div>
+                <div class="ms-body">
+                    <p>Pilih bulan, tahun, dan kelas (opsional) → klik Tampilkan → sistem merangkum jumlah
+                        hadir/sakit/izin/alpa
+                        tiap siswa dalam satu bulan. Bisa diekspor ke Excel/PDF.</p>
+                </div>
+            </div>
+
+            <div class="video-embed portrait">
+                <iframe src="https://drive.google.com/file/d/1Lh12KuEUlmhQwGNixT_qYAspswNZsL0Y/preview" frameborder="0"
+                    allow="autoplay; fullscreen" allowfullscreen>
+                </iframe>
+            </div>
+            <div style="text-align:center;margin-top:-20px;margin-bottom:28px;">
+                <a href="https://drive.google.com/file/d/1Lh12KuEUlmhQwGNixT_qYAspswNZsL0Y/view" target="_blank"
+                    rel="noopener"
+                    style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--green);text-decoration:none;">
+                    <i class="fab fa-google-drive"></i> Kontrol video terhalang? Buka & tonton langsung di Google Drive
+                    ↗
+                </a>
+            </div>
+        </div><!-- /tab-role-piket -->
+
+
+        <!-- ══════════════ ROLE DETAIL: GURU WALI KELAS ══════════════ -->
+        <div class="tab-content" id="tab-role-walas">
+            <button class="back-btn" onclick="switchTab('overview')">← Kembali ke Gambaran Umum</button>
+
+            <div class="section-title">
+                <div class="icon-wrap" style="background:#eff6ff;">👩‍🏫</div>
+                <div>
+                    <h2>Panduan Peran: Guru (Wali Kelas)</h2>
+                    <p>Mengelola absensi, pesan, dan rekap untuk kelas yang diampu</p>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">🔐 Login</div>
+                <div class="ms-body">
+                    <p>Login menggunakan <strong>username & password</strong> yang dibuatkan Admin (TU). Jika lupa
+                        password,
+                        hubungi Admin untuk direset.</p>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">🏠 Dashboard</div>
+                <div class="ms-body">
+                    <p>Ringkasan kehadiran hari ini <strong>khusus kelas yang diampu</strong> — akses Guru Wali Kelas
+                        terbatas
+                        hanya pada kelasnya sendiri.</p>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">✅ Daftar Hadir</div>
+                <div class="ms-body">
+                    <p>Klik menu Daftar Hadir — kelas otomatis terisi sesuai kelas yang diampu (kalau cuma pegang satu
+                        kelas,
+                        langsung terpilih otomatis). Pilih dulu mode <strong>Absen Masuk</strong> atau <strong>Absen
+                            Pulang</strong>.</p>
+                    <p><strong>Cara 1 — Scan QR:</strong> klik <strong>📷 Buka Kamera Live</strong> → izinkan akses
+                        kamera &
+                        pop-up → arahkan ke QR Code siswa. Kehadiran <strong>langsung otomatis tersimpan</strong> begitu
+                        terdeteksi, tanpa perlu klik tombol simpan lagi.</p>
+                    <p><strong>Cara 2 — Manual:</strong> ketik NISN di kolom input manual, atau klik nama siswa di tabel
+                        untuk
+                        set status (<span class="tag green">Hadir</span> <span class="tag amber">Sakit</span>
+                        <span class="tag amber">Izin</span> <span class="tag red">Alpa</span>), lalu klik
+                        <strong>💾 Kirim Absensi</strong>. Sistem otomatis menolak penyimpanan jika hari itu ditandai
+                        libur. Menu
+                        ini juga dipakai mencatat jam pulang siswa.
+                    </p>
+                </div>
+                <div class="info-box amber">
+                    <span class="ib-icon">🚩</span>
+                    <div><strong>Fitur 🚩 FLAG Kehadiran Khusus Wali Kelas:</strong> Pada siswa yang sudah berstatus
+                        Hadir, klik tombol <strong>🚩 F</strong> pada kolom FLAG untuk memberikan penanganan khusus:
+                        <ul style="margin: 6px 0 0 16px; padding: 0; font-size: 11.5px; line-height: 1.6;">
+                            <li><strong>🚩 1. ANOMALI (Titip Absen):</strong> Mengubah status siswa dari Hadir menjadi
+                                <strong>Alpa</strong> jika saat dicek fisik di kelas ternyata tidak ada.
+                            </li>
+                            <li><strong>🤒 2. SAKIT DI SEKOLAH (UKS):</strong> Status tetap <strong>Hadir</strong>,
+                                tetapi diberi catatan medis (misal: demam istirahat di UKS / dijemput ortu).</li>
+                            <li><strong>🏛️ 3. KEGIATAN LUAR (Dispensasi):</strong> Status tetap <strong>Hadir</strong>,
+                                disertai catatan tugas dinas/lomba (misal: Lomba LKS, Paskibra, OSIS).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">🕌 Absensi Sholat</div>
+                <div class="ms-body">
+                    <p>Mencatat kehadiran sholat berjamaah untuk siswa di kelas yang diampu.</p>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">📩 Kirim Pesan</div>
+                <div class="ms-body">
+                    <p>Mengirim pesan/pengumuman ke siswa tertentu atau ke seluruh siswa di kelas yang diampu sekaligus.
+                        Pesan ini akan langsung muncul di ikon notifikasi lonceng pada dashboard siswa penerima.</p>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">📡 Monitoring</div>
+                <div class="ms-body">
+                    <p>Memantau kehadiran real-time <strong>khusus kelas sendiri</strong> dengan filter Belum
+                        Absen/Belum
+                        Pulang/Terlambat, dll. Kolom <strong>Keterangan Waktu</strong> otomatis menampilkan
+                        <em>"Terlambat X
+                            menit"</em> atau <em>"Pulang Cepat"</em> sesuai jam yang dikonfigurasi Admin. Tombol
+                        <strong>Forward WA</strong> muncul untuk mengirim notifikasi ke wali murid kelasnya — juga
+                        tersedia
+                        sebagai tombol pintasan langsung di dashboard.
+                    </p>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">📅 Rekap Bulanan</div>
+                <div class="ms-body">
+                    <p>Rekap kehadiran bulanan untuk siswa di kelas yang diampu — pilih bulan & tahun, lalu ekspor ke
+                        Excel/PDF untuk keperluan rapor.</p>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">📝 Kelola WA</div>
+                <div class="ms-body">
+                    <p>Mengatur teks header & footer template pesan WhatsApp (untuk template Absen dan Pulang) yang
+                        dipakai
+                        tombol Forward WA. Template yang diatur di sini <strong>hanya berlaku untuk akun Guru
+                            tersebut</strong>,
+                        tidak memengaruhi guru lain.</p>
+                </div>
+            </div>
+
+            <span class="device-badge desktop">💻 Video Panduan — Peran Guru Wali Kelas</span>
+
+            <div class="video-embed landscape">
+                <iframe src="https://drive.google.com/file/d/1dSxynvLKiy_LX5-_xHcji0tuv5S49OCD/preview" frameborder="0"
+                    allow="autoplay; fullscreen" allowfullscreen>
+                </iframe>
+            </div>
+            <div style="text-align:center;margin-top:-20px;margin-bottom:28px;">
+                <a href="https://drive.google.com/file/d/1dSxynvLKiy_LX5-_xHcji0tuv5S49OCD/view" target="_blank"
+                    rel="noopener"
+                    style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--green);text-decoration:none;">
+                    <i class="fab fa-google-drive"></i> Kontrol video terhalang? Buka & tonton langsung di Google Drive
+                    ↗
+                </a>
+            </div>
+        </div><!-- /tab-role-walas -->
+
+
+        <!-- ══════════════ ROLE DETAIL: WAKIL KEPALA SEKOLAH ══════════════ -->
+        <div class="tab-content" id="tab-role-wakep">
+            <button class="back-btn" onclick="switchTab('overview')">← Kembali ke Gambaran Umum</button>
+
+            <div class="section-title">
+                <div class="icon-wrap" style="background:#f5f3ff;">🏫</div>
+                <div>
+                    <h2>Panduan Peran: Wakil Kepala Sekolah</h2>
+                    <p>Memantau laporan & rekap kehadiran tanpa mengubah data</p>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">🔐 Login</div>
+                <div class="ms-body">
+                    <p>Login menggunakan <strong>username & password</strong> yang dibuatkan Admin (TU).</p>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">🏠 Dashboard Eksekutif</div>
+                <div class="ms-body">
+                    <p>Ringkasan kehadiran seluruh sekolah — peran ini bersifat <strong>read-only</strong> (hanya
+                        memantau), tidak dapat mengubah data absensi maupun data pengguna.</p>
+                    <p>Dilengkapi <strong>Widget Highlight Apresiasi</strong> di bagian bawah grafik: menampilkan 5
+                        Siswa Hadir Paling Pagi hari ini dan 5 Petugas Scanner (OSIS/Piket) teraktif.</p>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">🏆 Leaderboard & Apresiasi Kedisiplinan (Kesiswaan)</div>
+                <div class="ms-body">
+                    <p>Pusat apresiasi kedisiplinan siswa dan pemantauan keaktifan petugas piket gerbang:</p>
+                    <ul>
+                        <li><strong>Mode Ganda (Harian & Rentang Waktu):</strong>
+                            <ul style="margin-left:15px;margin-top:4px;">
+                                <li><strong>📅 Mode Harian (Default):</strong> Menampilkan 10 Siswa Hadir Paling Awal
+                                    hari ini dan total scan petugas OSIS hari ini.</li>
+                                <li><strong>📆 Mode Rentang Waktu (Mingguan / Bulanan / Kustom):</strong> Menghitung
+                                    peringkat <strong>Siswa Terdisiplin</strong> berdasarkan <em>Total Hari Hadir</em>
+                                    terbanyak dan <em>Rata-rata Jam Masuk Terpagi</em>, serta akumulasi total scan dan
+                                    hari aktif bertugas petugas OSIS.</li>
+                            </ul>
+                        </li>
+                        <li><strong>Podium Visual Top 3 Card (🥇 Juara 1 Emas, 🥈 Perak, 🥉 Perunggu):</strong> Tersedia
+                            untuk tab <em>Siswa Terdisiplin</em> maupun tab <em>Keaktifan Petugas OSIS</em> dengan badge
+                            mahkota emas dan sub-metrik interaktif.</li>
+                        <li><strong>Tabel Peringkat Lanjutan:</strong> Menampilkan ranking 4 s/d 30 siswa terdisiplin
+                            dan daftar seluruh petugas OSIS aktif di bagian bawah podium.</li>
+                        <li><strong>Export Rekap Multi-Sheet Excel:</strong> Tombol <strong>Export Rekap</strong>
+                            langsung mengunduh file spreadsheet (.xlsx) berisi 2 sheet terstruktur: <em>Sheet 1: Rekap
+                                Siswa Terdisiplin</em> dan <em>Sheet 2: Rekap Keaktifan Petugas</em>.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">📋 Laporan</div>
+                <div class="ms-body">
+                    <p><strong>Cara pakai:</strong> klik menu Laporan → atur filter tanggal mulai & akhir, serta kelas
+                        (kosongkan untuk semua kelas) → klik <strong>🔍 Cari</strong> → setelah data tampil, klik
+                        <strong>📊 Export Excel</strong> atau <strong>📄 Export PDF</strong> untuk mengunduh.
+                    </p>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">📅 Rekap Bulanan</div>
+                <div class="ms-body">
+                    <p>Pilih bulan & tahun, serta kelas (opsional) → klik Tampilkan. Menampilkan jumlah hari hadir,
+                        sakit,
+                        izin, alpa tiap siswa dalam satu bulan — bisa diekspor Excel/PDF untuk pelaporan ke dinas.</p>
+                </div>
+            </div>
+
+            <span class="device-badge desktop">💻 Video Panduan — Peran Wakil Kepala Sekolah</span>
+
+            <div class="video-embed landscape">
+                <iframe src="https://drive.google.com/file/d/1S06SqHg0J2mQooRBtwe0G7dzmzd2w7_k/preview" frameborder="0"
+                    allow="autoplay; fullscreen" allowfullscreen>
+                </iframe>
+            </div>
+            <div style="text-align:center;margin-top:-20px;margin-bottom:28px;">
+                <a href="https://drive.google.com/file/d/1S06SqHg0J2mQooRBtwe0G7dzmzd2w7_k/view" target="_blank"
+                    rel="noopener"
+                    style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--green);text-decoration:none;">
+                    <i class="fab fa-google-drive"></i> Kontrol video terhalang? Buka & tonton langsung di Google Drive
+                    ↗
+                </a>
+            </div>
+        </div><!-- /tab-role-wakep -->
+
+
+        <!-- ══════════════ ROLE DETAIL: ADMIN (TU) ══════════════ -->
+        <div class="tab-content" id="tab-role-admin">
+            <button class="back-btn" onclick="switchTab('overview')">← Kembali ke Gambaran Umum</button>
+
+            <div class="section-title">
+                <div class="icon-wrap" style="background:#e8f3ec;">🛠️</div>
+                <div>
+                    <h2>Panduan Peran: Admin (TU)</h2>
+                    <p>Akses penuh — mengelola seluruh data, akun, dan konfigurasi sistem</p>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">🔐 Login & Kelola Akun</div>
+                <div class="ms-body">
+                    <p>Login menggunakan username & password Admin. Admin adalah satu-satunya peran yang bisa
+                        menambah/mengubah
+                        akun pengguna lain.</p>
+                </div>
+                <div class="tbl-wrap" style="margin-top:12px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Aksi</th>
+                                <th>Cara Melakukannya</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Tambah akun Guru / Piket / OSIS</td>
+                                <td>Menu <strong>Data Guru</strong> → tombol <strong>Tambah</strong> → pilih role (Guru
+                                    / Piket / OSIS) → isi Nama & NIP Guru (atau NISN untuk Siswa OSIS).</td>
+                            </tr>
+                            <tr>
+                                <td>Persetujuan Password Pengguna</td>
+                                <td>Guru & Petugas OSIS membuat password secara mandiri via <strong>Buat / Lupa
+                                        Password</strong> di halaman login → Admin menyetujui di <strong>Pusat Tiket
+                                        (Ticket)</strong>.</td>
+                            </tr>
+                            <tr>
+                                <td>Tambah akun siswa</td>
+                                <td>Menu <strong>Data Siswa</strong> → tombol <strong>Tambah Siswa</strong> → isi NISN,
+                                    nama, kelas
+                                    (NISN otomatis jadi password login siswa)</td>
+                            </tr>
+                            <tr>
+                                <td>Hapus akun</td>
+                                <td>Menu yang sesuai → tombol <strong>Hapus</strong> pada baris data → konfirmasi</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">👥 Data Siswa</div>
+                <div class="ms-body">
+                    <p>Halaman "Direktori Siswa" — tempat mengelola seluruh data induk siswa. Ada 2 baris kontrol:
+                        toolbar
+                        tombol aksi massal di atas, dan tombol aksi per-baris di kolom "Aksi" tabel.</p>
+                </div>
+                <div class="tbl-wrap" style="margin-top:12px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tombol Toolbar</th>
+                                <th>Fungsi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>🔄 Refresh</td>
+                                <td>Memuat ulang data siswa terbaru dari database server.</td>
+                            </tr>
+                            <tr>
+                                <td>⬇️ Template</td>
+                                <td>Download file Excel kosong berformat kolom yang benar, untuk diisi lalu
+                                    di-import massal.</td>
+                            </tr>
+                            <tr>
+                                <td>🪪 Cetak Kartu</td>
+                                <td>Cetak Kartu ID/QR untuk banyak siswa sekaligus dalam satu file
+                                    (biasanya per kelas atau seluruh siswa yang sedang tampil di tabel).</td>
+                            </tr>
+                            <tr>
+                                <td>🖼️ Import Foto</td>
+                                <td>Upload foto siswa secara massal (banyak file sekaligus, dicocokkan
+                                    otomatis berdasarkan NISN pada nama file).</td>
+                            </tr>
+                            <tr>
+                                <td>📊 Import Excel</td>
+                                <td>Upload file Excel/CSV (hasil isian dari Template) untuk menambahkan
+                                    banyak data siswa sekaligus tanpa input satu-satu.</td>
+                            </tr>
+                            <tr>
+                                <td>➕ Tambah</td>
+                                <td>Menambahkan satu data siswa baru secara manual lewat form (NISN, nama,
+                                    kelas, dll).</td>
+                            </tr>
+                            <tr>
+                                <td>🎟️ Ticket</td>
+                                <td>Membuka popup <strong>Pusat Tiket & Layanan Admin</strong> (khusus kategori Siswa). Dilengkapi badge angka merah berkedip sebagai notifikasi jika ada tiket <em>Lupa Password</em> siswa atau masukan <em>Kritik & Saran</em> siswa yang belum diproses.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="tbl-wrap" style="margin-top:12px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tombol Per-Baris (Aksi)</th>
+                                <th>Fungsi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>👁️ Lihat Detail</td>
+                                <td>Menampilkan detail lengkap data siswa tersebut dalam popup.</td>
+                            </tr>
+                            <tr>
+                                <td>✏️ Edit</td>
+                                <td>Mengubah data siswa (nama, kelas, NISN, foto, dll).</td>
+                            </tr>
+                            <tr>
+                                <td>🗑️ Hapus</td>
+                                <td>Menghapus data siswa tersebut dari sistem — akan diminta konfirmasi
+                                    terlebih dahulu.</td>
+                            </tr>
+                            <tr>
+                                <td>🔳 QR Code</td>
+                                <td>Menampilkan/generate ulang QR Code pribadi siswa tersebut (yang dipakai
+                                    untuk absensi mandiri).</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="info-box blue" style="margin-top:12px;">
+                    <span class="ib-icon">💡</span>
+                    <div>Di atas tabel juga ada kontrol <strong>Show</strong> (jumlah baris per halaman), filter
+                        <strong>Kelas</strong>, dan kotak <strong>Cari Nama/NISN</strong> untuk mempercepat pencarian
+                        data siswa
+                        yang jumlahnya banyak.
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">👨‍🏫 Data Guru & Petugas</div>
+                <div class="ms-body">
+                    <p>Halaman ini mengelola akun Guru <strong>sekaligus akun Guru Piket dan Petugas OSIS</strong> dari
+                        satu tempat yang sama. Ada toolbar tombol aksi massal di atas, serta tombol aksi per-baris di tabel.</p>
+                </div>
+                <div class="tbl-wrap" style="margin-top:12px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tombol Toolbar</th>
+                                <th>Fungsi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>🔄 Refresh</td>
+                                <td>Memuat ulang data guru & petugas terbaru dari database server.</td>
+                            </tr>
+                            <tr>
+                                <td>⬇️ Template</td>
+                                <td>Download file template Excel kosong berformat kolom yang benar untuk input data guru massal.</td>
+                            </tr>
+                            <tr>
+                                <td>📊 Import Excel</td>
+                                <td>Upload file Excel/CSV untuk menambahkan banyak data akun guru/petugas sekaligus.</td>
+                            </tr>
+                            <tr>
+                                <td>➕ Tambah</td>
+                                <td>Menambahkan satu akun guru/petugas baru secara manual (Nama, NIP/Username, Password, Role).</td>
+                            </tr>
+                            <tr>
+                                <td>🎟️ Ticket</td>
+                                <td>Membuka popup <strong>Pusat Tiket & Layanan Admin</strong> (khusus kategori Guru). Dilengkapi badge angka merah jika ada permohonan <em>Lupa Password</em> akun Guru/Piket yang menunggu persetujuan Admin.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="info-box blue" style="margin-top:12px;">
+                    <span class="ib-icon">💡</span>
+                    <div>Saat menambah/mengedit akun, <strong>centang satu atau lebih kelas</strong> untuk menjadikannya
+                        <strong>Guru Wali Kelas</strong> (akses terbatas ke kelas yang dicentang). <strong>Kosongkan
+                            semua
+                            centang</strong> untuk otomatis menjadikannya <strong>Guru Piket</strong> (akses ke semua
+                        kelas). Di
+                        tabel, akun piket ditandai label kuning <strong>"Semua Kelas (Piket)"</strong>. Untuk
+                        mengonversi status
+                        guru ↔ piket, tinggal edit akun tersebut dan centang/kosongkan kelasnya lagi.
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">💾 Cara Backup Database Sistem (MySQL &amp; Berkas)</div>
+                <div class="ms-body">
+                    <p>Karena sistem kini berjalan di atas database relasional MySQL di cPanel/server lokal, backup rutin sangat mudah dilakukan melalui <strong>phpMyAdmin</strong> dan <strong>File Manager</strong>:
+                    </p>
+                </div>
+                <div class="tbl-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Langkah</th>
+                                <th>Keterangan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1. Buka phpMyAdmin</td>
+                                <td>Login ke dashboard cPanel hosting (atau phpMyAdmin XAMPP lokal) → klik menu <strong>phpMyAdmin</strong> → pilih database absensi Anda (contoh: <code>sihadir_db</code>).</td>
+                            </tr>
+                            <tr>
+                                <td>2. Export Database (.SQL)</td>
+                                <td>Klik tab <strong>Export</strong> pada menu atas → pilih metode <strong>Quick (Cepat)</strong> dan format <strong>SQL</strong> → klik tombol <strong>Export</strong>. Berkas <code>.sql</code> berisi seluruh tabel siswa, guru, kelas, konfigurasi, dan riwayat presensi akan langsung terunduh.</td>
+                            </tr>
+                            <tr>
+                                <td>3. Cadangkan Folder Uploads</td>
+                                <td>Buka menu <strong>File Manager</strong> di cPanel → kompres (zip) folder <code>public/uploads/</code> (berisi foto profil siswa) lalu unduh ke komputer / Google Drive arsip sekolah.</td>
+                            </tr>
+                            <tr>
+                                <td>4. Export Rekap Excel Berkala</td>
+                                <td>Di dalam WebApp, Admin dan Guru juga dapat menggunakan menu <strong>Laporan / Rekap Bulanan → Export Excel</strong> untuk mengunduh rekapitulasi kehadiran dalam bentuk spreadsheet (.xlsx) siap cetak.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="info-box red">
+                    <span class="ib-icon">⚠️</span>
+                    <div><strong>Jangan disamakan dengan fitur Arsip di menu Kenaikan Kelas.</strong> Fitur Arsip di menu Kenaikan Kelas dipakai khusus <strong>sekali di akhir tahun ajaran</strong> untuk menutup tahun ajaran dan mereset status kelas baru, bukan untuk backup rutin harian/bulanan.
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">📋 Laporan & 📅 Rekap Bulanan</div>
+                <div class="ms-body">
+                    <p>Sama seperti peran Wakil Kepala Sekolah: filter tanggal/kelas → Cari → Export Excel/PDF. Admin
+                        bisa
+                        melihat laporan seluruh kelas kapan saja.</p>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">🎓 Kenaikan Kelas</div>
+                <div class="ms-body">
+                    <p>Fitur akhir tahun ajaran untuk memproses perpindahan kelas siswa secara massal sesuai pemetaan
+                        kenaikan
+                        yang ditentukan.</p>
+                </div>
+                <div class="info-box red">
+                    <span class="ib-icon">⚠️</span>
+                    <div><strong>Perhatian:</strong> proses ini permanen dan tidak bisa di-<em>undo</em>. Cadangkan (backup) database MySQL via phpMyAdmin sebelum menjalankan fitur ini.</div>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">⏰ Kelola Konfigurasi (Jam Sekolah & Geofencing)</div>
+                <div class="ms-body">
+                    <p>Menentukan jam toleransi keterlambatan, jadwal harian, daftar tanggal merah, serta <strong>jam
+                            operasional Absen Mandiri GPS</strong>. Tersimpan di tabel database <code>konfigurasi</code>.</p>
+                </div>
+                <div class="tbl-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Pengaturan</th>
+                                <th>Fungsi</th>
+                                <th>Contoh Default</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>⏰ Sesi Datang (3 Parameter)</td>
+                                <td><strong>Buka:</strong> Gerbang dibuka & scan mulai diterima (06:00)<br>
+                                    <strong>Batas Late:</strong> Toleransi tepat waktu, lewat ini dihitung Terlambat
+                                    (07:15)<br>
+                                    <strong>Tutup Masuk:</strong> Gerbang ditutup total, scan masuk ditolak (07:30)
+                                </td>
+                                <td>06:00 | 07:15 | 07:30</td>
+                            </tr>
+                            <tr>
+                                <td>🏠 Sesi Pulang & Tutup (3 Parameter)</td>
+                                <td><strong>Buka Pulang:</strong> Scan pulang mulai dibuka (15:00)<br>
+                                    <strong>Batas Pulang:</strong> Batas normal kepulangan reguler (17:00)<br>
+                                    <strong>Tutup Sistem:</strong> Tutup seluruh proses absensi &amp; auto-konversi
+                                    siswa belum absen jadi <em>Alpa</em> (18:00)
+                                </td>
+                                <td>15:00 | 17:00 | 18:00</td>
+                            </tr>
+                            <tr>
+                                <td>Jam Buka Absen Mandiri (Pagi)</td>
+                                <td>Cadangan presensi GPS sebelum pos gerbang bertugas</td>
+                                <td>04:30 – 05:40</td>
+                            </tr>
+                            <tr>
+                                <td>Jam Buka Absen Mandiri (Sore)</td>
+                                <td>Cadangan presensi GPS setelah pos gerbang bubar/ekskul</td>
+                                <td>17:00 – 18:00</td>
+                            </tr>
+                            <tr>
+                                <td>Daftar Hari Libur</td>
+                                <td>Tanggal libur nasional/sekolah — absensi ditolak sistem</td>
+                                <td>17/08/2026</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">🎫 Kelola Tiket (Lupa Password & Kritik Saran)</div>
+                <div class="ms-body">
+                    <p>Admin mengelola dua jenis tiket dari pengguna:</p>
+                    <ul style="margin-left:20px;margin-top:6px;line-height:1.8;">
+                        <li><strong>Tiket Lupa Password:</strong> Siswa/Guru yang mengajukan reset password akan masuk
+                            ke daftar pending. Admin memverifikasi identitas tatap muka lalu menekan tombol
+                            <strong>Setujui (Approve)</strong> untuk mengenkripsi password baru ke hash SHA-256 dan
+                            menghapus tiket pending.
+                        </li>
+                        <li><strong>Tiket Kritik & Saran:</strong> Seluruh masukan dan feedback siswa tertampung dengan
+                            nama pengirim lengkap. Admin dapat menekan tombol <strong>💬 Balas Cepat</strong> untuk
+                            langsung mengirim pesan balasan ke akun siswa bersangkutan.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">📝 Kelola WA (Piket)</div>
+                <div class="ms-body">
+                    <p>Mengatur template pesan WA (Absen & Pulang). Berbeda dari versi Guru: template yang disimpan
+                        Admin di
+                        sini berlaku untuk <strong>seluruh akun Guru Piket</strong> sekaligus.</p>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">🏫 Manajemen Kelas</div>
+                <div class="ms-body">
+                    <p>Menambah, mengubah nama, atau menghapus kelas — daftar kelas di sini muncul di semua dropdown
+                        pemilihan
+                        kelas di seluruh sistem.</p>
+                </div>
+                <div class="info-box amber">
+                    <span class="ib-icon">⚠️</span>
+                    <div>Jangan hapus kelas yang masih memiliki siswa aktif; pindahkan/nonaktifkan siswanya dulu.</div>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="ms-title">✅ Daftar Hadir, 🕌 Absensi Sholat & 📩 Kirim Pesan</div>
+                <div class="ms-body">
+                    <p>Admin memiliki akses yang sama seperti Guru Piket untuk ketiga menu ini — bisa scan QR/input
+                        manual
+                        absensi semua kelas, mencatat absensi sholat, dan mengirim pesan/pengumuman ke siswa manapun.
+                    </p>
+                    <p>Untuk <strong>Daftar Hadir</strong>: hasil scan QR (mode Absen Masuk maupun Absen Pulang)
+                        langsung
+                        otomatis tersimpan ke database begitu terdeteksi — tombol <strong>💾 Kirim Absensi</strong>
+                        hanya
+                        diperlukan untuk metode input manual. Kolom <strong>Anomali</strong> juga tersedia di sebelah
+                        kiri
+                        kolom Status: kalau ada siswa berstatus Hadir tapi ternyata tidak ada secara fisik saat dicek
+                        ulang,
+                        klik tombol <strong>A</strong> untuk mengubah statusnya jadi Alpa (detail lengkap ada di tab
+                        <strong>Proses Absensi</strong>).
+                    </p>
+                </div>
+            </div>
+
+            <hr class="divider">
+
+            <div class="section-title" style="margin-bottom:16px;">
+                <div class="icon-wrap" style="background:#fef2f2;">🔒</div>
+                <div>
+                    <h2>Tips Keamanan & Pemeliharaan</h2>
+                    <p>Praktik baik dalam mengoperasikan sistem</p>
+                </div>
+            </div>
+
+            <div class="feat-grid">
+                <div class="feat-card">
+                    <div class="feat-header"><span class="feat-ico">🔑</span><span class="feat-title">Ganti Password
+                            Berkala</span></div>
+                    <div class="feat-body">Disarankan mengganti password akun secara berkala, minimal setiap semester.
+                    </div>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-header"><span class="feat-ico">📤</span><span class="feat-title">Backup Database Rutin</span>
+                    </div>
+                    <div class="feat-body">Export database SQL via phpMyAdmin dan unduh rekap Excel setiap awal bulan sebagai cadangan aman.
+                    </div>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-header"><span class="feat-ico">🌐</span><span class="feat-title">Gunakan
+                            Chrome/Edge</span>
+                    </div>
+                    <div class="feat-body">Untuk fitur scanner QR yang optimal, gunakan Chrome/Edge versi terbaru yang
+                        mendukung BarcodeDetector API.</div>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-header"><span class="feat-ico">🚪</span><span class="feat-title">Selalu
+                            Logout</span></div>
+                    <div class="feat-body">Selalu logout setelah selesai, terutama di komputer TU yang dipakai
+                        bergantian.</div>
+                </div>
+            </div>
+
+            <span class="device-badge desktop">💻 Video Panduan — Peran Admin</span>
+
+            <div class="video-embed landscape">
+                <iframe src="https://drive.google.com/file/d/1qqok4fcZ0YnDjSSNzDuJ2VN4vAMoiTaZ/preview" frameborder="0"
+                    allow="autoplay; fullscreen" allowfullscreen>
+                </iframe>
+            </div>
+            <div style="text-align:center;margin-top:-20px;margin-bottom:28px;">
+                <a href="https://drive.google.com/file/d/1qqok4fcZ0YnDjSSNzDuJ2VN4vAMoiTaZ/view" target="_blank"
+                    rel="noopener"
+                    style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--green);text-decoration:none;">
+                    <i class="fab fa-google-drive"></i> Kontrol video terhalang? Buka & tonton langsung di Google Drive
+                    ↗
+                </a>
+            </div>
+        </div><!-- /tab-role-admin -->
+
+
+    </div><!-- /container -->
+
+    <script>
+        function switchTab(id) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + id).classList.add('active');
+            document.getElementById('btn-' + id).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showRole(role) {
+            // Sembunyikan semua tab (termasuk Gambaran Umum/Proses Absensi & tab peran lain),
+            // lalu tampilkan hanya tab peran yang baru dipilih.
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-role-' + role).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+
+</html>

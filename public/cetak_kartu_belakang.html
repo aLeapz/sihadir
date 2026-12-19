@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cetak Kartu Belakang - SIHADIR</title>
+    <link rel="icon" type="image/png" href="/assets/logo-sihadir.png">
+    <link rel="apple-touch-icon" href="/assets/logo-sihadir.png">
+
+    <!-- Dependencies -->
+    <script src="/gas-bridge.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Header Bar -->
+    <header class="bg-slate-950 border-b border-slate-800 px-6 py-3.5 flex justify-between items-center shadow-lg">
+        <div class="flex items-center gap-3">
+            <div
+                class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-bold shadow-lg shadow-indigo-600/30">
+                <i class="fas fa-barcode text-lg"></i>
+            </div>
+            <div>
+                <h1 class="text-sm font-bold text-white tracking-wide">Desain Layout Kartu Belakang (jsPDF)</h1>
+                <p class="text-xs text-slate-400">SIHADIR • Pilihan 3 Desain Landscape: Watersplash, Clean
+                    Design & Minimalist Design</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="cetak_kartu_depan.html"
+                class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition border border-slate-700">
+                <i class="fas fa-arrow-left"></i> Buka Kartu Depan
+            </a>
+            <button onclick="renderKartuBelakangPDF()"
+                class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-indigo-600/30 transition active:scale-95">
+                <i class="fas fa-sync-alt"></i> Refresh PDF
+            </button>
+            <button onclick="downloadKartuBelakangPDF()"
+                class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-emerald-600/30 transition active:scale-95">
+                <i class="fas fa-download"></i> Download PDF
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 flex flex-col lg:flex-row gap-5 p-4 md:p-6 max-w-[1700px] mx-auto w-full items-start">
+
+        <!-- Left Panel: Data Dummy & Parameter untuk Testing -->
+        <div
+            class="w-full lg:w-96 bg-slate-950/80 rounded-2xl p-5 shadow-xl border border-slate-800 flex flex-col gap-4 text-xs">
+
+            <div class="border-b border-slate-800 pb-3">
+                <h2 class="font-bold text-white text-sm flex items-center gap-2">
+                    <i class="fas fa-sliders text-indigo-400"></i> Pilihan Desain Kartu Belakang
+                </h2>
+                <p class="text-slate-400 text-[11px] mt-1">Pilih desain sisi belakang (landscape 86×54mm):</p>
+            </div>
+
+            <!-- Dropdown Pilihan Desain Utama -->
+            <div class="space-y-3 bg-slate-900/90 p-3.5 rounded-xl border border-slate-800">
+                <div>
+                    <label class="block font-bold text-indigo-400 mb-1.5 flex items-center gap-1.5 text-xs">
+                        <i class="fas fa-layer-group"></i> Template Desain Belakang:
+                    </label>
+                    <select id="desainKartuBack"
+                        class="w-full bg-slate-800 border-2 border-indigo-500/60 rounded-lg px-3 py-2 text-white text-xs font-semibold focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                        onchange="onDesainChange()">
+                        <option value="clean" selected>1. Clean Design (Soft Blue Curves Penuh Kiri + Info)</option>
+                        <option value="watersplash">2. Watersplash (Watercolor Splash Khusus QR + Info)</option>
+                        <option value="minimalist">3. Minimalist Design (Banner Biru Atas-Bawah + Info)</option>
+                    </select>
+                </div>
+
+                <div id="desainBadgeInfo"
+                    class="bg-indigo-950/40 border border-indigo-800/60 rounded-lg p-2.5 text-[11px] text-indigo-200">
+                    <span class="font-bold block text-indigo-300 mb-0.5" id="desainTitleInfo">🌊 Desain 1: Clean
+                        Design</span>
+                    <span id="desainDescInfo">Latar gradasi putih-kebiruan lembut dengan aksen kurva gelombang biru muda
+                        pastel yang mengalir penuh menyapu dari sisi kiri di belakang QR dan aksen biru susu
+                        kanan.</span>
+                </div>
+            </div>
+
+            <!-- Biodata Siswa Dummy -->
+            <div
+                class="space-y-2.5 bg-slate-900/90 p-3.5 rounded-xl border border-slate-800 overflow-y-auto max-h-[400px]">
+                <label class="block font-bold text-slate-200 text-xs flex items-center gap-1.5">
+                    <i class="fas fa-user-graduate text-slate-400"></i> Data Dummy Siswa:
+                </label>
+
+                <!-- Siswa 1 -->
+                <div class="bg-slate-950/60 p-2.5 rounded-lg border border-slate-800/80 space-y-1.5">
+                    <span class="font-bold text-blue-300 text-[11px] block">Siswa 1 (Contoh Watersplash)</span>
+                    <div>
+                        <span class="text-slate-400 block text-[10px]">Nama Siswa:</span>
+                        <input type="text" id="bNama1" value="LESTI KEJORA"
+                            class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white font-bold text-xs"
+                            oninput="renderKartuBelakangPDF()">
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div>
+                            <span class="text-slate-400 block text-[10px]">NISN:</span>
+                            <input type="text" id="bNisn1" value="0061234567"
+                                class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white font-mono text-xs"
+                                oninput="renderKartuBelakangPDF()">
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-[10px]">Jenis Kelamin:</span>
+                            <input type="text" id="bJk1" value="Laki-laki"
+                                class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white text-xs"
+                                oninput="renderKartuBelakangPDF()">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div>
+                            <span class="text-slate-400 block text-[10px]">Tgl Lahir:</span>
+                            <input type="text" id="bTtl1" value="Jakarta, 12 Mei 2006"
+                                class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white text-xs"
+                                oninput="renderKartuBelakangPDF()">
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-[10px]">No. HP:</span>
+                            <input type="text" id="bHp1" value="0812-3456-7890"
+                                class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white text-xs"
+                                oninput="renderKartuBelakangPDF()">
+                        </div>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block text-[10px]">Alamat:</span>
+                        <textarea id="bAlamat1" rows="2"
+                            class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white text-xs"
+                            oninput="renderKartuBelakangPDF()">Jl. Melati No.24 RT.13/RW.10, Cilandak Barat, Cilandak, Jakarta Selatan 12430</textarea>
+                    </div>
+                </div>
+
+                <!-- Siswa 2 -->
+                <div class="bg-slate-950/60 p-2.5 rounded-lg border border-slate-800/80 space-y-1.5">
+                    <span class="font-bold text-emerald-300 text-[11px] block">Siswa 2 (Contoh Clean Design)</span>
+                    <div>
+                        <span class="text-slate-400 block text-[10px]">Nama Siswa:</span>
+                        <input type="text" id="bNama2" value="SITI NURHALIZA"
+                            class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white font-bold text-xs"
+                            oninput="renderKartuBelakangPDF()">
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div>
+                            <span class="text-slate-400 block text-[10px]">NISN:</span>
+                            <input type="text" id="bNisn2" value="0069876543"
+                                class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white font-mono text-xs"
+                                oninput="renderKartuBelakangPDF()">
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-[10px]">Jenis Kelamin:</span>
+                            <input type="text" id="bJk2" value="Perempuan"
+                                class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white text-xs"
+                                oninput="renderKartuBelakangPDF()">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div>
+                            <span class="text-slate-400 block text-[10px]">Tgl Lahir:</span>
+                            <input type="text" id="bTtl2" value="Jakarta, 08 Agustus 2006"
+                                class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white text-xs"
+                                oninput="renderKartuBelakangPDF()">
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-[10px]">No. HP:</span>
+                            <input type="text" id="bHp2" value="0857-1234-5678"
+                                class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white text-xs"
+                                oninput="renderKartuBelakangPDF()">
+                        </div>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block text-[10px]">Alamat:</span>
+                        <textarea id="bAlamat2" rows="2"
+                            class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white text-xs"
+                            oninput="renderKartuBelakangPDF()">Jl. Melati No.24 13, RT.13/RW.10, Cilandak Bar., Jakarta Selatan 12430</textarea>
+                    </div>
+                </div>
+
+                <!-- Siswa 3 -->
+                <div class="bg-slate-950/60 p-2.5 rounded-lg border border-slate-800/80 space-y-1.5">
+                    <span class="font-bold text-amber-300 text-[11px] block">Siswa 3 (Contoh Minimalist)</span>
+                    <div>
+                        <span class="text-slate-400 block text-[10px]">Nama Siswa:</span>
+                        <input type="text" id="bNama3" value="MARSYA RANJANI"
+                            class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white font-bold text-xs"
+                            oninput="renderKartuBelakangPDF()">
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div>
+                            <span class="text-slate-400 block text-[10px]">NISN:</span>
+                            <input type="text" id="bNisn3" value="0102681521"
+                                class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white font-mono text-xs"
+                                oninput="renderKartuBelakangPDF()">
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-[10px]">Jenis Kelamin:</span>
+                            <input type="text" id="bJk3" value="Perempuan"
+                                class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white text-xs"
+                                oninput="renderKartuBelakangPDF()">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div>
+                            <span class="text-slate-400 block text-[10px]">Tgl Lahir:</span>
+                            <input type="text" id="bTtl3" value="Jakarta, 21 November 2006"
+                                class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white text-xs"
+                                oninput="renderKartuBelakangPDF()">
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-[10px]">No. HP:</span>
+                            <input type="text" id="bHp3" value="0813-9988-7766"
+                                class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white text-xs"
+                                oninput="renderKartuBelakangPDF()">
+                        </div>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block text-[10px]">Alamat:</span>
+                        <textarea id="bAlamat3" rows="2"
+                            class="w-full bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-white text-xs"
+                            oninput="renderKartuBelakangPDF()">Jl. RS Fatmawati Raya Gang Melati Indah No 99 B, RT 01 RW 04, Jakarta Selatan</textarea>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Panel: Live PDF Preview -->
+        <div
+            class="flex-1 bg-slate-950 rounded-2xl shadow-xl border border-slate-800 overflow-hidden flex flex-col w-full">
+            <div class="px-5 py-3 bg-slate-900/90 border-b border-slate-800 flex justify-between items-center text-xs">
+                <span class="font-bold text-slate-200 flex items-center gap-2">
+                    <i class="fas fa-file-pdf text-red-400"></i> Live Render PDF Kartu Belakang (Landscape CR-80 86×54mm
+                    / A4 3×3 Grid)
+                </span>
+                <span
+                    class="bg-indigo-950 text-indigo-400 border border-indigo-800 px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
+                    id="statusPdf">
+                    Memuat PDF...
+                </span>
+            </div>
+            <div class="flex-1 min-h-[720px] relative bg-slate-900">
+                <iframe id="pdfPreviewIframe" class="w-full h-full min-h-[720px] border-0" src="about:blank"></iframe>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Temp container for QRCode generation -->
+    <div id="tempDivQr" style="position:absolute;left:-9999px;top:-9999px;"></div>
+
+    <script>
+        // =========================================================================
+        // DESAIN CHANGE HANDLER (Update Badge Description)
+        // =========================================================================
+        function onDesainChange() {
+            const des = document.getElementById('desainKartuBack').value;
+            const tEl = document.getElementById('desainTitleInfo');
+            const dEl = document.getElementById('desainDescInfo');
+
+            if (des === 'clean') {
+                tEl.textContent = '🌊 Desain 1: Clean Design';
+                dEl.textContent = 'Latar gradasi putih-kebiruan lembut dengan aksen kurva gelombang biru muda pastel yang mengalir penuh menyapu dari sisi kiri di belakang QR dan aksen biru susu kanan.';
+            } else if (des === 'watersplash') {
+                tEl.textContent = '🎨 Desain 2: Watersplash';
+                dEl.textContent = 'Corak cipratan cat air diperkecil dan fokus hanya di sekeliling box QR Absen di kiri, area biodata kanan bersih dengan teks bold di atas latar gradasi halus.';
+            } else if (des === 'minimalist') {
+                tEl.textContent = '📐 Desain 3: Minimalist Design';
+                dEl.textContent = 'Header banner biru solid + garis emas di atas, footer banner biru solid di bawah, box QR absen, dan seluruh biodata dengan teks bold tegas.';
+            }
+
+            renderKartuBelakangPDF();
+        }
+
+        // =========================================================================
+        // HELPER FUNCTIONS (load image, make QR, truncate)
+        // =========================================================================
+
+        function loadImgDataUrl(url, targetW, targetH, format) {
+            return new Promise(resolve => {
+                if (!url) return resolve(null);
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => {
+                    try {
+                        const cv = document.createElement('canvas');
+                        const iW = img.naturalWidth || 100;
+                        const iH = img.naturalHeight || 100;
+
+                        if (targetW && targetH) {
+                            const scale = Math.max(targetW / iW, targetH / iH);
+                            const drawW = iW * scale;
+                            const drawH = iH * scale;
+                            const offX = (targetW - drawW) / 2;
+                            const offY = Math.min(0, (targetH - drawH) * 0.15);
+
+                            cv.width = targetW;
+                            cv.height = targetH;
+                            const ctx = cv.getContext('2d');
+                            if (format === 'jpeg') {
+                                ctx.fillStyle = '#ffffff';
+                                ctx.fillRect(0, 0, cv.width, cv.height);
+                            }
+                            ctx.drawImage(img, offX, offY, drawW, drawH);
+                        } else {
+                            cv.width = iW;
+                            cv.height = iH;
+                            cv.getContext('2d').drawImage(img, 0, 0);
+                        }
+
+                        if (format === 'jpeg') {
+                            resolve(cv.toDataURL('image/jpeg', 0.88));
+                        } else {
+                            resolve(cv.toDataURL('image/png', 0.95));
+                        }
+                    } catch (e) { resolve(null); }
+                };
+                img.onerror = () => resolve(null);
+                img.src = url + (url.includes('?') ? '&' : '?') + '_t=' + Date.now();
+            });
+        }
+
+        function makeQrDataUrl(text, size) {
+            const tempDiv = document.getElementById('tempDivQr');
+            return new Promise(resolve => {
+                if (!text) return resolve(null);
+                const timer = setTimeout(() => {
+                    resolve(null);
+                }, 3000);
+                try {
+                    tempDiv.innerHTML = '';
+                    new QRCode(tempDiv, {
+                        text, width: size, height: size,
+                        correctLevel: QRCode.CorrectLevel.M,
+                        colorDark: '#0f172a', colorLight: '#ffffff'
+                    });
+                    const canvas = tempDiv.querySelector('canvas');
+                    clearTimeout(timer);
+                    resolve(canvas ? canvas.toDataURL('image/png') : null);
+                } catch (e) {
+                    clearTimeout(timer);
+                    resolve(null);
+                }
+            });
+        }
+
+        function truncate(str, max) {
+            return (str || '').length > max ? (str || '').substring(0, max) + '..' : (str || '-');
+        }
+
+        function formatHpKartu(val) {
+            if (!val || val === '-' || val === 'null' || val === 'undefined') return '-';
+            let clean = String(val).trim();
+            if (!clean || clean === '-') return '-';
+            if (clean.startsWith('+62')) {
+                clean = '0' + clean.replace(/^\+62[\s-]*/, '');
+            } else if (clean.startsWith('62')) {
+                clean = '0' + clean.replace(/^62[\s-]*/, '');
+            } else if (clean.startsWith('8')) {
+                clean = '0' + clean;
+            }
+            return clean;
+        }
+
+        // Helper Gradasi Latar Putih-Kebiruan Lembut (Landscape CR-80 Rounded 2.5mm)
+        function drawCardRoundedGradient(ctx, w, h, pxScale) {
+            const r = 2.5 * pxScale;
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(r, 0);
+            ctx.lineTo(w - r, 0);
+            ctx.arcTo(w, 0, w, r, r);
+            ctx.lineTo(w, h - r);
+            ctx.arcTo(w, h, w - r, h, r);
+            ctx.lineTo(r, h);
+            ctx.arcTo(0, h, 0, h - r, r);
+            ctx.lineTo(0, r);
+            ctx.arcTo(0, 0, r, 0, r);
+            ctx.closePath();
+            ctx.clip();
+
+            // Gradasi lembut: Putih bersih di kiri-atas ke biru muda pastel di kanan-bawah
+            const grad = ctx.createLinearGradient(0, 0, w * 0.9, h);
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(0.35, '#f7faff');
+            grad.addColorStop(1, '#e3f0fc');
+            ctx.fillStyle = grad;
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 1. GENERATOR ART: WATERSPLASH (LANDSCAPE)
+        // Diperkecil & KHUSUS HANYA di belakang / sekeliling box QR Absen kiri
+        // =========================================================================
+        function generateBackWatersplashArt(lW_mm, lH_mm) {
+            const pxScale = 8;
+            const w = Math.round((lW_mm || 86) * pxScale);
+            const h = Math.round((lH_mm || 54) * pxScale);
+
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, w, h);
+
+            // Gradasi Latar Putih-Kebiruan Lembut (Design 1)
+            drawCardRoundedGradient(ctx, w, h, pxScale);
+
+            const yTopMin = Math.round(13.0 * pxScale);
+            const yBottomMax = Math.round(50.0 * pxScale);
+
+            let seed = 54321;
+            function rnd() {
+                seed = (seed * 9301 + 49297) % 233280;
+                return seed / 233280;
+            }
+
+            function drawSplashCluster(cx, cy, rX, rY, palette, dropCount) {
+                const stampCount = 8;
+                for (let i = 0; i < stampCount; i++) {
+                    const angle = rnd() * Math.PI * 2;
+                    const distRatio = rnd() * 0.55;
+                    const ox = cx + Math.cos(angle) * (rX * distRatio);
+                    const oy = cy + Math.sin(angle) * (rY * distRatio);
+
+                    if (oy < yTopMin || oy > yBottomMax) continue;
+
+                    const curRx = rX * (0.35 + rnd() * 0.40);
+                    const curRy = rY * (0.35 + rnd() * 0.40);
+                    const color = palette[Math.floor(rnd() * palette.length)];
+
+                    ctx.save();
+                    ctx.fillStyle = color;
+                    ctx.beginPath();
+                    const lobes = 10;
+                    for (let p = 0; p < lobes; p++) {
+                        const a = (p / lobes) * Math.PI * 2;
+                        const lrX = curRx * (0.8 + Math.sin(p * 2.8 + i) * 0.16 + rnd() * 0.10);
+                        const lrY = curRy * (0.8 + Math.cos(p * 2.5 + i) * 0.16 + rnd() * 0.10);
+                        let bx = ox + Math.cos(a) * lrX;
+                        let by = oy + Math.sin(a) * lrY;
+
+                        if (by < yTopMin) by = yTopMin + rnd() * 2;
+                        if (by > yBottomMax) by = yBottomMax - rnd() * 2;
+
+                        if (p === 0) ctx.moveTo(bx, by);
+                        else ctx.lineTo(bx, by);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Tetesan bulir organik
+                for (let d = 0; d < (dropCount || 6); d++) {
+                    const angle = rnd() * Math.PI * 2;
+                    const dropDistRatio = 0.85 + rnd() * 0.65;
+                    const dx = cx + Math.cos(angle) * (rX * dropDistRatio);
+                    const dy = cy + Math.sin(angle) * (rY * dropDistRatio);
+
+                    if (dy < yTopMin + 2 || dy > yBottomMax - 2) continue;
+
+                    const dropR = 1.2 + rnd() * 2.2;
+                    const dropColor = palette[Math.floor(rnd() * palette.length)];
+
+                    ctx.save();
+                    ctx.fillStyle = dropColor;
+                    ctx.beginPath();
+                    ctx.arc(dx, dy, dropR, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            const palRed = ['rgba(235, 75, 75, 0.48)', 'rgba(244, 90, 80, 0.40)', 'rgba(252, 165, 165, 0.28)'];
+            const palGreen = ['rgba(132, 185, 54, 0.48)', 'rgba(101, 163, 13, 0.40)', 'rgba(190, 242, 100, 0.28)'];
+            const palCyan = ['rgba(14, 145, 168, 0.50)', 'rgba(6, 182, 212, 0.42)', 'rgba(153, 246, 228, 0.28)'];
+            const palOrange = ['rgba(249, 115, 22, 0.50)', 'rgba(245, 158, 11, 0.42)', 'rgba(254, 215, 170, 0.28)'];
+            const palBlack = ['rgba(39, 39, 42, 0.40)', 'rgba(63, 63, 70, 0.30)', 'rgba(82, 82, 91, 0.20)'];
+
+            // Splash diperkecil & HANYA di sekeliling box QR kiri (x: 3.5mm s/d 23.5mm, y: 15mm s/d 39.5mm)
+            // 1. Kiri-Atas Box QR (Coral Red)
+            drawSplashCluster(10 * pxScale, 18 * pxScale, 7 * pxScale, 6 * pxScale, palRed, 6);
+
+            // 2. Kanan-Atas Box QR (Tangerine Orange)
+            drawSplashCluster(21 * pxScale, 17 * pxScale, 6.5 * pxScale, 5.5 * pxScale, palOrange, 6);
+
+            // 3. Sisi Kiri & Kanan Tengah (Black ink)
+            drawSplashCluster(4.5 * pxScale, 27 * pxScale, 4.5 * pxScale, 4 * pxScale, palBlack, 4);
+            drawSplashCluster(23.5 * pxScale, 26 * pxScale, 5 * pxScale, 4 * pxScale, palBlack, 4);
+
+            // 4. Kiri-Bawah Box QR (Cyan Aqua)
+            drawSplashCluster(9 * pxScale, 36 * pxScale, 7 * pxScale, 6 * pxScale, palCyan, 6);
+
+            // 5. Kanan-Bawah Box QR (Spring Green)
+            drawSplashCluster(20 * pxScale, 37 * pxScale, 7 * pxScale, 6 * pxScale, palGreen, 6);
+
+            return canvas.toDataURL('image/png', 0.95);
+        }
+
+        // =========================================================================
+        // 2. GENERATOR ART: CLEAN DESIGN (LANDSCAPE)
+        // Penuh dari atas sampai bawah (tanpa terpotong), menyapu dari sisi kiri
+        // =========================================================================
+        function generateBackCleanWavesArt(lW_mm, lH_mm) {
+            const pxScale = 8;
+            const w = Math.round((lW_mm || 86) * pxScale);
+            const h = Math.round((lH_mm || 54) * pxScale);
+
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, w, h);
+
+            // Gradasi Latar Putih-Kebiruan Lembut (Design 2)
+            drawCardRoundedGradient(ctx, w, h, pxScale);
+
+            ctx.save();
+
+            // 1. Lengkungan kurva biru muda pastel di SISI KIRI (di belakang QR) - digeser ke kanan 0.4cm (4mm)
+            const centerXLeft = 4.0 * pxScale;
+            const centerYLeft = h * 0.50;
+            ctx.beginPath();
+            ctx.arc(centerXLeft, centerYLeft, h * 0.72, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(224, 242, 254, 0.65)'; // #e0f2fe
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(centerXLeft, centerYLeft, h * 0.48, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(219, 234, 254, 0.50)'; // #dbeafe
+            ctx.fill();
+
+            // 2. Lengkungan kurva biru muda di SISI KANAN (Hanya layer biru susu, lapisan kecil/abu dihilangkan)
+            const centerXRight = w + 3.0 * pxScale;
+            const centerYRight = h * 0.68 + 2.0 * pxScale;
+
+            // Single smooth right curve (Biru Susu)
+            ctx.beginPath();
+            ctx.arc(centerXRight, centerYRight, h * 0.50, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(224, 242, 254, 0.55)';
+            ctx.fill();
+
+            ctx.restore();
+
+            return canvas.toDataURL('image/png', 0.95);
+        }
+
+        // =========================================================================
+        // LOGIKA CETAK KARTU BELAKANG DENGAN 3 DESAIN TERPISAH
+        // =========================================================================
+
+        let lastGeneratedDocBelakang = null;
+
+        async function generateKartuBelakangDoc() {
+            const { jsPDF } = window.jspdf;
+
+            const selectedDesain = document.getElementById('desainKartuBack').value; // 'watersplash' | 'clean' | 'minimalist'
+
+            const dataToPrint = [
+                {
+                    nama: document.getElementById('bNama1').value,
+                    nisn: document.getElementById('bNisn1').value,
+                    jenisKelamin: document.getElementById('bJk1').value,
+                    ttl: document.getElementById('bTtl1').value,
+                    noHp: document.getElementById('bHp1').value,
+                    alamat: document.getElementById('bAlamat1').value
+                },
+                {
+                    nama: document.getElementById('bNama2').value,
+                    nisn: document.getElementById('bNisn2').value,
+                    jenisKelamin: document.getElementById('bJk2').value,
+                    ttl: document.getElementById('bTtl2').value,
+                    noHp: document.getElementById('bHp2').value,
+                    alamat: document.getElementById('bAlamat2').value
+                },
+                {
+                    nama: document.getElementById('bNama3').value,
+                    nisn: document.getElementById('bNisn3').value,
+                    jenisKelamin: document.getElementById('bJk3').value,
+                    ttl: document.getElementById('bTtl3').value,
+                    noHp: document.getElementById('bHp3').value,
+                    alamat: document.getElementById('bAlamat3').value
+                }
+            ];
+
+            const cW = 54;
+            const cH = 86;
+            const lW = cH;   // 86mm lebar kartu landscape
+            const lH = cW;   // 54mm tinggi kartu landscape
+
+            // Palette Warna Utama
+            const BIRU_PRIMARY = [26, 79, 160];  // #1a4fa0 SIHADIR
+            const BIRU_NAVY = [15, 30, 65];   // #0f1e41
+            const KUNING_GOLD = [245, 158, 11]; // #f59e0b
+            const PUTIH = [255, 255, 255];
+            const ABU_TEKS = [75, 85, 99];
+            const ABU_BORDER = [203, 213, 225];
+
+            let logoDataUrl = null;
+            try { logoDataUrl = await loadImgDataUrl('/assets/logo-sihadir.png', 160, 160); } catch (e) { }
+
+            let logoTutDataUrl = null;
+            try { logoTutDataUrl = await loadImgDataUrl('/assets/logo-sihadir.png', 160, 160); } catch (e) { }
+
+            let splashArtDataUrl = null;
+            let cleanArtDataUrl = null;
+
+            if (selectedDesain === 'watersplash') {
+                splashArtDataUrl = generateBackWatersplashArt(lW, lH);
+            } else if (selectedDesain === 'clean') {
+                cleanArtDataUrl = generateBackCleanWavesArt(lW, lH);
+            }
+
+            const docBelakang = new jsPDF('l', 'mm', 'a4');
+            const pW_B = 297, pH_B = 210;
+            const cols_B = 3, rows_B = 3;
+            const gXB = 6, gYB = 6;
+            const totalW_B = cols_B * lW + (cols_B - 1) * gXB;
+            const totalH_B = rows_B * lH + (rows_B - 1) * gYB;
+            const mX_B = (pW_B - totalW_B) / 2;
+            const mY_B = (pH_B - totalH_B) / 2;
+
+            docBelakang.setFont('helvetica', 'bold');
+            docBelakang.setFontSize(5);
+            docBelakang.setTextColor(160, 175, 200);
+            docBelakang.text('SISI BELAKANG — CETAK DUA SISI (LANDSCAPE)', pW_B / 2, 5, { align: 'center' });
+
+            let col = 0, row = 0;
+
+            for (let i = 0; i < dataToPrint.length; i++) {
+                const s = dataToPrint[i];
+                const cleanNisn = String(s.nisn || s.nis || '0000').replace(/[^a-zA-Z0-9]/g, '').trim();
+                const x = mX_B + col * (lW + gXB);
+                const y = mY_B + row * (lH + gYB);
+
+                // =================================================================
+                // ── DESAIN 1: WATERSPLASH (LANDSCAPE BELAKANG) ──────────────────
+                // =================================================================
+                if (selectedDesain === 'watersplash') {
+                    // 1. Dasar kartu putih
+                    docBelakang.setFillColor(...PUTIH);
+                    docBelakang.roundedRect(x, y, lW, lH, 2.5, 2.5, 'F');
+
+                    // 2. Background Splash Art (Fokus hanya di sekeliling QR kiri)
+                    if (splashArtDataUrl) {
+                        try { docBelakang.addImage(splashArtDataUrl, 'PNG', x, y, lW, lH); } catch (e) { }
+                    }
+
+                    // 3. Header Putih Bersih (Logo SIHADIR kiri + Judul tengah + Tut Wuri kanan)
+                    const lgBSz = 8.5;
+                    if (logoDataUrl) {
+                        try { docBelakang.addImage(logoDataUrl, 'PNG', x + 3.0, y + 2.5, lgBSz, lgBSz); } catch (e) { }
+                    }
+
+                    docBelakang.setTextColor(...BIRU_NAVY);
+                    docBelakang.setFont('helvetica', 'bold');
+                    docBelakang.setFontSize(8.2);
+                    docBelakang.text('KARTU PELAJAR', x + lW / 2, y + 6.2, { align: 'center' });
+
+                    docBelakang.setTextColor(...BIRU_PRIMARY);
+                    docBelakang.setFont('helvetica', 'bold');
+                    docBelakang.setFontSize(5.0);
+                    docBelakang.text('SIHADIR', x + lW / 2, y + 9.5, { align: 'center' });
+
+                    if (logoTutDataUrl) {
+                        try { docBelakang.addImage(logoTutDataUrl, 'PNG', x + lW - lgBSz - 3.0, y + 2.5, lgBSz, lgBSz); } catch (e) { }
+                    }
+
+                    // Garis pembatas header
+                    docBelakang.setDrawColor(215, 225, 238);
+                    docBelakang.setLineWidth(0.25);
+                    docBelakang.line(x + 3.0, y + 12.0, x + lW - 3.0, y + 12.0);
+
+                    // 4. Box QR Absen Kiri
+                    const bodyTopY = y + 14.0;
+                    const qrCardW = 20.0;
+                    const qrCardH = 24.5;
+                    const qrCardX = x + 3.5;
+                    const qrCardY = bodyTopY + 1.0;
+
+                    docBelakang.setFillColor(...PUTIH);
+                    docBelakang.setDrawColor(200, 215, 235);
+                    docBelakang.setLineWidth(0.3);
+                    docBelakang.roundedRect(qrCardX, qrCardY, qrCardW, qrCardH, 1.5, 1.5, 'FD');
+
+                    docBelakang.setTextColor(...BIRU_PRIMARY);
+                    docBelakang.setFont('helvetica', 'bold');
+                    docBelakang.setFontSize(4.4);
+                    docBelakang.text('QR ABSEN', qrCardX + qrCardW / 2, qrCardY + 3.8, { align: 'center' });
+
+                    docBelakang.setDrawColor(225, 235, 245);
+                    docBelakang.setLineWidth(0.15);
+                    docBelakang.line(qrCardX + 2, qrCardY + 4.8, qrCardX + qrCardW - 2, qrCardY + 4.8);
+
+                    const qrBSz = 15.0;
+                    const qrBX = qrCardX + (qrCardW - qrBSz) / 2;
+                    const qrBY = qrCardY + 6.0;
+                    const qrBig = await makeQrDataUrl(cleanNisn, 180);
+                    if (qrBig) docBelakang.addImage(qrBig, 'PNG', qrBX, qrBY, qrBSz, qrBSz);
+
+                    // 5. Biodata Siswa Kanan (SEMUA TEKS BOLD)
+                    const dX = qrCardX + qrCardW + 4.0;
+                    const dMaxW = lW - (dX - x) - 3.0;
+
+                    // Nama Siswa (Bold)
+                    docBelakang.setTextColor(17, 24, 39);
+                    docBelakang.setFont('helvetica', 'bold');
+                    const namaB = (s.nama || '').toUpperCase();
+                    let namaFont = 7.5;
+                    docBelakang.setFontSize(namaFont);
+                    while (docBelakang.getTextWidth(namaB) > dMaxW && namaFont > 5.2) {
+                        namaFont -= 0.3;
+                        docBelakang.setFontSize(namaFont);
+                    }
+                    docBelakang.text(namaB, dX, bodyTopY + 3.8);
+
+                    // Garis pemisah nama
+                    const lineY = bodyTopY + 5.5;
+                    docBelakang.setDrawColor(220, 230, 242);
+                    docBelakang.setLineWidth(0.2);
+                    docBelakang.line(dX, lineY, x + lW - 3.5, lineY);
+
+                    // Fields data (Bold semua)
+                    const fieldsTop = [
+                        ['NIS / NISN', cleanNisn],
+                        ['Jenis Kelamin', s.jenisKelamin || s.jenis_kelamin || '-'],
+                        ['Tgl. Lahir', truncate(s.ttl || s.tanggalLahir || '-', 24)],
+                        ['No. HP', formatHpKartu(s.noHp || s.hp)],
+                    ];
+
+                    const fSY = lineY + 3.0;
+                    const fGap = 3.6;
+
+                    fieldsTop.forEach(([label, val], idx) => {
+                        const fy = fSY + idx * fGap;
+                        docBelakang.setTextColor(...BIRU_PRIMARY);
+                        docBelakang.setFont('helvetica', 'bold');
+                        docBelakang.setFontSize(4.6);
+                        docBelakang.text(label, dX, fy);
+
+                        docBelakang.setTextColor(15, 23, 42);
+                        docBelakang.setFont('helvetica', 'bold');
+                        docBelakang.text(': ' + val, dX + 16, fy);
+                    });
+
+                    // Alamat (Bold)
+                    const alamatLabelY = fSY + fieldsTop.length * fGap;
+                    const alamatValX = dX + 16;
+                    const wrapMaxW = (x + lW - 3.0) - (alamatValX + docBelakang.getTextWidth(': '));
+
+                    docBelakang.setTextColor(...BIRU_PRIMARY);
+                    docBelakang.setFont('helvetica', 'bold');
+                    docBelakang.setFontSize(4.6);
+                    docBelakang.text('Alamat', dX, alamatLabelY);
+
+                    docBelakang.setTextColor(15, 23, 42);
+                    docBelakang.setFont('helvetica', 'bold');
+                    docBelakang.text(':', alamatValX, alamatLabelY);
+
+                    const alamatLines = docBelakang.splitTextToSize(s.alamat || '-', wrapMaxW);
+                    const textStartX = alamatValX + docBelakang.getTextWidth(': ');
+                    const alamatLineGap = 3.0;
+
+                    alamatLines.slice(0, 3).forEach((line, li) => {
+                        docBelakang.text(line, textStartX, alamatLabelY + li * alamatLineGap);
+                    });
+
+                    // 6. Dual Accent Bar Emas & Biru di Pojok Kanan Bawah
+                    const barH = 1.2;
+                    const barY = y + lH - 2.8;
+                    const barYellowW = 3.0;
+                    const barBlueW = 10.0;
+                    const barGap = 0.8;
+                    const barStartX = x + lW - 3.5 - barBlueW - barYellowW - barGap;
+
+                    docBelakang.setFillColor(...KUNING_GOLD);
+                    docBelakang.rect(barStartX, barY, barYellowW, barH, 'F');
+                    docBelakang.setFillColor(...BIRU_PRIMARY);
+                    docBelakang.rect(barStartX + barYellowW + barGap, barY, barBlueW, barH, 'F');
+
+                    // 7. Border Outline Kartu (Paling Depan)
+                    docBelakang.setDrawColor(...ABU_BORDER);
+                    docBelakang.setLineWidth(0.25);
+                    docBelakang.roundedRect(x, y, lW, lH, 2.5, 2.5, 'D');
+                }
+
+                // =================================================================
+                // ── DESAIN 2: CLEAN DESIGN (LANDSCAPE BELAKANG) ─────────────────
+                // Ralat: Kurva penuh dari atas sampai bawah, menyapu dari kiri
+                // =================================================================
+                else if (selectedDesain === 'clean') {
+                    // 1. Dasar kartu putih
+                    docBelakang.setFillColor(...PUTIH);
+                    docBelakang.roundedRect(x, y, lW, lH, 2.5, 2.5, 'F');
+
+                    // 2. Background Wave Biru Muda Pastel Lembut Penuh
+                    if (cleanArtDataUrl) {
+                        try { docBelakang.addImage(cleanArtDataUrl, 'PNG', x, y, lW, lH); } catch (e) { }
+                    }
+
+                    // 3. Header Putih Bersih
+                    const lgBSz = 8.5;
+                    if (logoDataUrl) {
+                        try { docBelakang.addImage(logoDataUrl, 'PNG', x + 3.0, y + 2.5, lgBSz, lgBSz); } catch (e) { }
+                    }
+
+                    docBelakang.setTextColor(...BIRU_NAVY);
+                    docBelakang.setFont('helvetica', 'bold');
+                    docBelakang.setFontSize(8.2);
+                    docBelakang.text('KARTU PELAJAR', x + lW / 2, y + 6.2, { align: 'center' });
+
+                    docBelakang.setTextColor(...BIRU_PRIMARY);
+                    docBelakang.setFont('helvetica', 'bold');
+                    docBelakang.setFontSize(5.0);
+                    docBelakang.text('SIHADIR', x + lW / 2, y + 9.5, { align: 'center' });
+
+                    if (logoTutDataUrl) {
+                        try { docBelakang.addImage(logoTutDataUrl, 'PNG', x + lW - lgBSz - 3.0, y + 2.5, lgBSz, lgBSz); } catch (e) { }
+                    }
+
+                    docBelakang.setDrawColor(215, 225, 238);
+                    docBelakang.setLineWidth(0.25);
+                    docBelakang.line(x + 3.0, y + 12.0, x + lW - 3.0, y + 12.0);
+
+                    // 4. Box QR Absen Kiri
+                    const bodyTopY = y + 14.0;
+                    const qrCardW = 20.0;
+                    const qrCardH = 24.5;
+                    const qrCardX = x + 3.5;
+                    const qrCardY = bodyTopY + 1.0;
+
+                    docBelakang.setFillColor(...PUTIH);
+                    docBelakang.setDrawColor(200, 215, 235);
+                    docBelakang.setLineWidth(0.3);
+                    docBelakang.roundedRect(qrCardX, qrCardY, qrCardW, qrCardH, 1.5, 1.5, 'FD');
+
+                    docBelakang.setTextColor(...BIRU_PRIMARY);
+                    docBelakang.setFont('helvetica', 'bold');
+                    docBelakang.setFontSize(4.4);
+                    docBelakang.text('QR ABSEN', qrCardX + qrCardW / 2, qrCardY + 3.8, { align: 'center' });
+
+                    docBelakang.setDrawColor(225, 235, 245);
+                    docBelakang.setLineWidth(0.15);
+                    docBelakang.line(qrCardX + 2, qrCardY + 4.8, qrCardX + qrCardW - 2, qrCardY + 4.8);
+
+                    const qrBSz = 15.0;
+                    const qrBX = qrCardX + (qrCardW - qrBSz) / 2;
+                    const qrBY = qrCardY + 6.0;
+                    const qrBig = await makeQrDataUrl(cleanNisn, 180);
+                    if (qrBig) docBelakang.addImage(qrBig, 'PNG', qrBX, qrBY, qrBSz, qrBSz);
+
+                    // 5. Biodata Siswa Kanan (SEMUA TEKS BOLD)
+                    const dX = qrCardX + qrCardW + 4.0;
+                    const dMaxW = lW - (dX - x) - 3.0;
+
+                    docBelakang.setTextColor(17, 24, 39);
+                    docBelakang.setFont('helvetica', 'bold');
+                    const namaB = (s.nama || '').toUpperCase();
+                    let namaFont = 7.5;
+                    docBelakang.setFontSize(namaFont);
+                    while (docBelakang.getTextWidth(namaB) > dMaxW && namaFont > 5.2) {
+                        namaFont -= 0.3;
+                        docBelakang.setFontSize(namaFont);
+                    }
+                    docBelakang.text(namaB, dX, bodyTopY + 3.8);
+
+                    const lineY = bodyTopY + 5.5;
+                    docBelakang.setDrawColor(220, 230, 242);
+                    docBelakang.setLineWidth(0.2);
+                    docBelakang.line(dX, lineY, x + lW - 3.5, lineY);
+
+                    const fieldsTop = [
+                        ['NIS / NISN', cleanNisn],
+                        ['Jenis Kelamin', s.jenisKelamin || s.jenis_kelamin || '-'],
+                        ['Tgl. Lahir', truncate(s.ttl || s.tanggalLahir || '-', 24)],
+                        ['No. HP', formatHpKartu(s.noHp || s.hp)],
+                    ];
+
+                    const fSY = lineY + 3.0;
+                    const fGap = 3.6;
+
+                    fieldsTop.forEach(([label, val], idx) => {
+                        const fy = fSY + idx * fGap;
+                        docBelakang.setTextColor(...BIRU_PRIMARY);
+                        docBelakang.setFont('helvetica', 'bold');
+                        docBelakang.setFontSize(4.6);
+                        docBelakang.text(label, dX, fy);
+
+                        docBelakang.setTextColor(15, 23, 42);
+                        docBelakang.setFont('helvetica', 'bold');
+                        docBelakang.text(': ' + val, dX + 16, fy);
+                    });
+
+                    const alamatLabelY = fSY + fieldsTop.length * fGap;
+                    const alamatValX = dX + 16;
+                    const wrapMaxW = (x + lW - 3.0) - (alamatValX + docBelakang.getTextWidth(': '));
+
+                    docBelakang.setTextColor(...BIRU_PRIMARY);
+                    docBelakang.setFont('helvetica', 'bold');
+                    docBelakang.setFontSize(4.6);
+                    docBelakang.text('Alamat', dX, alamatLabelY);
+
+                    docBelakang.setTextColor(15, 23, 42);
+                    docBelakang.setFont('helvetica', 'bold');
+                    docBelakang.text(':', alamatValX, alamatLabelY);
+
+                    const alamatLines = docBelakang.splitTextToSize(s.alamat || '-', wrapMaxW);
+                    const textStartX = alamatValX + docBelakang.getTextWidth(': ');
+                    const alamatLineGap = 3.0;
+
+                    alamatLines.slice(0, 3).forEach((line, li) => {
+                        docBelakang.text(line, textStartX, alamatLabelY + li * alamatLineGap);
+                    });
+
+                    // 6. Dual Accent Bar Emas & Biru
+                    const barH = 1.2;
+                    const barY = y + lH - 2.8;
+                    const barYellowW = 3.0;
+                    const barBlueW = 10.0;
+                    const barGap = 0.8;
+                    const barStartX = x + lW - 3.5 - barBlueW - barYellowW - barGap;
+
+                    docBelakang.setFillColor(...KUNING_GOLD);
+                    docBelakang.rect(barStartX, barY, barYellowW, barH, 'F');
+                    docBelakang.setFillColor(...BIRU_PRIMARY);
+                    docBelakang.rect(barStartX + barYellowW + barGap, barY, barBlueW, barH, 'F');
+
+                    // 7. Border Outline Kartu (Paling Depan)
+                    docBelakang.setDrawColor(...ABU_BORDER);
+                    docBelakang.setLineWidth(0.25);
+                    docBelakang.roundedRect(x, y, lW, lH, 2.5, 2.5, 'D');
+                }
+
+                // =================================================================
+                // ── DESAIN 3: MINIMALIST DESIGN (LANDSCAPE BELAKANG) ────────────
+                // Banner Biru Solid di Atas & Bawah + Garis Emas + Teks Bold
+                // =================================================================
+                else if (selectedDesain === 'minimalist') {
+                    const HDR_HB = 11.5; // tinggi header biru atas
+                    const FTR_HB = 5.0;  // tinggi footer biru bawah
+
+                    // 1. Dasar kartu putih
+                    docBelakang.setFillColor(...PUTIH);
+                    docBelakang.roundedRect(x, y, lW, lH, 2.5, 2.5, 'F');
+
+                    // 2. HEADER BIRU SOLID DI ATAS
+                    docBelakang.setFillColor(...BIRU_PRIMARY);
+                    docBelakang.roundedRect(x, y, lW, HDR_HB, 2.5, 0, 'F');
+                    docBelakang.rect(x, y + HDR_HB - 3, lW, 3, 'F');
+
+                    // Garis Kuning Emas di Bawah Header
+                    docBelakang.setFillColor(...KUNING_GOLD);
+                    docBelakang.rect(x, y + HDR_HB, lW, 0.8, 'F');
+
+                    // Logo SIHADIR kiri
+                    const lgBSz = 7.5;
+                    if (logoDataUrl) {
+                        try { docBelakang.addImage(logoDataUrl, 'PNG', x + 3.0, y + 2.0, lgBSz, lgBSz); } catch (e) { }
+                    }
+
+                    // Teks Header Tengah (Putih Bold)
+                    docBelakang.setTextColor(...PUTIH);
+                    docBelakang.setFont('helvetica', 'bold');
+                    docBelakang.setFontSize(7.8);
+                    docBelakang.text('KARTU PELAJAR', x + lW / 2, y + 5.2, { align: 'center' });
+
+                    docBelakang.setFont('helvetica', 'bold');
+                    docBelakang.setFontSize(4.8);
+                    docBelakang.setTextColor(240, 245, 255);
+                    docBelakang.text('SIHADIR', x + lW / 2, y + 8.6, { align: 'center' });
+
+                    // Logo Tut Wuri kanan
+                    if (logoTutDataUrl) {
+                        try { docBelakang.addImage(logoTutDataUrl, 'PNG', x + lW - lgBSz - 3.0, y + 2.0, lgBSz, lgBSz); } catch (e) { }
+                    }
+
+                    // 3. FOOTER BIRU SOLID DI BAWAH
+                    const ftrY = y + lH - FTR_HB;
+                    docBelakang.setFillColor(...KUNING_GOLD);
+                    docBelakang.rect(x, ftrY - 0.8, lW, 0.8, 'F');
+
+                    docBelakang.setFillColor(...BIRU_PRIMARY);
+                    docBelakang.rect(x, ftrY, lW, FTR_HB, 'F');
+                    docBelakang.roundedRect(x, ftrY + FTR_HB - 3, lW, 3, 0, 2.5, 'F');
+
+                    // Teks Footer
+                    docBelakang.setTextColor(...PUTIH);
+                    docBelakang.setFont('helvetica', 'bold');
+                    docBelakang.setFontSize(3.6);
+                    docBelakang.text('KARTU PELAJAR DIGITAL', x + 3.5, ftrY + 3.4);
+                    docBelakang.text('SIHADIR', x + lW - 3.5, ftrY + 3.4, { align: 'right' });
+
+                    // 4. Box QR Absen Kiri (Antara Header dan Footer)
+                    const bodyTopY = y + HDR_HB + 1.8;
+                    const qrCardW = 20.0;
+                    const qrCardH = 23.5;
+                    const qrCardX = x + 3.5;
+                    const qrCardY = bodyTopY + 1.5;
+
+                    docBelakang.setFillColor(...PUTIH);
+                    docBelakang.setDrawColor(...BIRU_PRIMARY);
+                    docBelakang.setLineWidth(0.3);
+                    docBelakang.roundedRect(qrCardX, qrCardY, qrCardW, qrCardH, 1.5, 1.5, 'FD');
+
+                    docBelakang.setTextColor(...BIRU_PRIMARY);
+                    docBelakang.setFont('helvetica', 'bold');
+                    docBelakang.setFontSize(4.4);
+                    docBelakang.text('QR ABSEN', qrCardX + qrCardW / 2, qrCardY + 3.6, { align: 'center' });
+
+                    docBelakang.setDrawColor(...KUNING_GOLD);
+                    docBelakang.setLineWidth(0.3);
+                    docBelakang.line(qrCardX + 2, qrCardY + 4.6, qrCardX + qrCardW - 2, qrCardY + 4.6);
+
+                    const qrBSz = 14.5;
+                    const qrBX = qrCardX + (qrCardW - qrBSz) / 2;
+                    const qrBY = qrCardY + 5.8;
+                    const qrBig = await makeQrDataUrl(cleanNisn, 180);
+                    if (qrBig) docBelakang.addImage(qrBig, 'PNG', qrBX, qrBY, qrBSz, qrBSz);
+
+                    // 5. Biodata Siswa Kanan (BOLD SEMUA)
+                    const dX = qrCardX + qrCardW + 4.0;
+                    const dMaxW = lW - (dX - x) - 3.0;
+
+                    // Nama Siswa (Bold)
+                    docBelakang.setTextColor(...BIRU_NAVY);
+                    docBelakang.setFont('helvetica', 'bold');
+                    const namaB = (s.nama || '').toUpperCase();
+                    let namaFont = 7.5;
+                    docBelakang.setFontSize(namaFont);
+                    while (docBelakang.getTextWidth(namaB) > dMaxW && namaFont > 5.2) {
+                        namaFont -= 0.3;
+                        docBelakang.setFontSize(namaFont);
+                    }
+                    docBelakang.text(namaB, dX, bodyTopY + 3.8);
+
+                    const lineY = bodyTopY + 5.5;
+                    docBelakang.setDrawColor(...KUNING_GOLD);
+                    docBelakang.setLineWidth(0.3);
+                    docBelakang.line(dX, lineY, x + lW - 3.5, lineY);
+
+                    const fieldsTop = [
+                        ['NIS / NISN', cleanNisn],
+                        ['Jenis Kelamin', s.jenisKelamin || s.jenis_kelamin || '-'],
+                        ['Tgl. Lahir', truncate(s.ttl || s.tanggalLahir || '-', 24)],
+                        ['No. HP', formatHpKartu(s.noHp || s.hp)],
+                    ];
+
+                    const fSY = lineY + 3.0;
+                    const fGap = 3.6;
+
+                    fieldsTop.forEach(([label, val], idx) => {
+                        const fy = fSY + idx * fGap;
+                        docBelakang.setTextColor(...BIRU_PRIMARY);
+                        docBelakang.setFont('helvetica', 'bold');
+                        docBelakang.setFontSize(4.6);
+                        docBelakang.text(label, dX, fy);
+
+                        docBelakang.setTextColor(15, 23, 42);
+                        docBelakang.setFont('helvetica', 'bold');
+                        docBelakang.text(': ' + val, dX + 16, fy);
+                    });
+
+                    const alamatLabelY = fSY + fieldsTop.length * fGap;
+                    const alamatValX = dX + 16;
+                    const wrapMaxW = (x + lW - 3.0) - (alamatValX + docBelakang.getTextWidth(': '));
+
+                    docBelakang.setTextColor(...BIRU_PRIMARY);
+                    docBelakang.setFont('helvetica', 'bold');
+                    docBelakang.setFontSize(4.6);
+                    docBelakang.text('Alamat', dX, alamatLabelY);
+
+                    docBelakang.setTextColor(15, 23, 42);
+                    docBelakang.setFont('helvetica', 'bold');
+                    docBelakang.text(':', alamatValX, alamatLabelY);
+
+                    const alamatLines = docBelakang.splitTextToSize(s.alamat || '-', wrapMaxW);
+                    const textStartX = alamatValX + docBelakang.getTextWidth(': ');
+                    const alamatLineGap = 3.0;
+
+                    alamatLines.slice(0, 3).forEach((line, li) => {
+                        docBelakang.text(line, textStartX, alamatLabelY + li * alamatLineGap);
+                    });
+
+                    // 6. Border Outline Kartu
+                    docBelakang.setDrawColor(180, 180, 180);
+                    docBelakang.setLineWidth(0.3);
+                    docBelakang.roundedRect(x, y, lW, lH, 2.5, 2.5, 'D');
+                }
+
+                // Advance grid belakang
+                col++;
+                if (col >= cols_B) { col = 0; row++; }
+                if (row >= rows_B && i < dataToPrint.length - 1) {
+                    docBelakang.addPage();
+                    col = 0; row = 0;
+                    docBelakang.setFont('helvetica', 'bold');
+                    docBelakang.setFontSize(5);
+                    docBelakang.setTextColor(160, 175, 200);
+                    docBelakang.text('SISI BELAKANG — CETAK DUA SISI (LANDSCAPE)', pW_B / 2, 5, { align: 'center' });
+                }
+            }
+
+            return docBelakang;
+        }
+
+        async function renderKartuBelakangPDF() {
+            document.getElementById('statusPdf').textContent = 'Generating PDF...';
+            try {
+                const doc = await generateKartuBelakangDoc();
+                lastGeneratedDocBelakang = doc;
+                const blobUrl = doc.output('bloburl');
+                document.getElementById('pdfPreviewIframe').src = blobUrl;
+                const des = document.getElementById('desainKartuBack').value;
+                document.getElementById('statusPdf').textContent = `Siap (Desain: ${des.toUpperCase()} • 3×3 Landscape)`;
+            } catch (e) {
+                console.error(e);
+                document.getElementById('statusPdf').textContent = 'Error: ' + e.message;
+            }
+        }
+
+        async function downloadKartuBelakangPDF() {
+            const des = document.getElementById('desainKartuBack').value;
+            if (!lastGeneratedDocBelakang) {
+                lastGeneratedDocBelakang = await generateKartuBelakangDoc();
+            }
+            lastGeneratedDocBelakang.save(`kartu_BELAKANG_${des}_sihadir.pdf`);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderKartuBelakangPDF();
+        });
+    </script>
+</body>
+
+</html>
