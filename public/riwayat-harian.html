@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101B35">
+    <title>Absensi Harian - SIHADIR</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --navy: #101B35; --navy-mid: #172C52; --blue: #3978F6; --blue-light: #EAF1FF;
+            --text: #17243C; --muted: #6E7D96; --border: #E3E9F2; --bg: #F3F6FC; --white: #FFFFFF;
+            --green-bg: #E7F8F2; --green-text: #12805C;
+            --amber-bg: #FFF5E5; --amber-text: #A86408;
+            --indigo-bg: #EEF2FF; --indigo-text: #3B5BDB;
+            --red-bg: #FDECEC; --red-text: #C92A2A;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+        .topbar {
+            background: linear-gradient(135deg, var(--navy), var(--navy-mid));
+            color: #fff; padding: 15px 32px; display: flex; align-items: center; justify-content: space-between;
+            gap: 16px; position: sticky; top: 0; z-index: 20; flex-wrap: wrap;
+        }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand-icon { width: 42px; height: 42px; border-radius: 13px; background: var(--blue); display: grid; place-items: center; font-weight: 800; font-size: 20px; }
+        .brand-name { font-size: 18px; font-weight: 800; }
+        .brand-subtitle { font-size: 10px; color: #B6C5E0; letter-spacing: 1.2px; }
+
+        .nav-links { display: flex; gap: 8px; }
+        .nav-link { color: #D5E0F5; text-decoration: none; font-size: 12px; font-weight: 700; padding: 8px 14px; border-radius: 10px; }
+        .nav-link.active { background: rgba(255,255,255,0.16); color: #fff; }
+        .btn-logout { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.2); padding: 8px 14px; border-radius: 10px; text-decoration: none; font-size: 12px; font-weight: 600; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 28px 24px 52px; }
+        .page-header { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px; margin-bottom: 22px; }
+        .page-header h1 { font-size: 28px; font-weight: 800; }
+        .page-header p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+        .card { background: #fff; border: 1px solid var(--border); border-radius: 22px; padding: 22px; box-shadow: 0 14px 36px rgba(21,39,76,0.05); }
+        .controls { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+        .input, .select { height: 42px; border: 1px solid var(--border); border-radius: 12px; padding: 0 13px; font-family: inherit; font-size: 12px; background: #FBFCFE; }
+
+        .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 16px; }
+        table { width: 100%; border-collapse: collapse; min-width: 760px; }
+        thead { background: #F6F9FE; }
+        th, td { padding: 13px 15px; border-bottom: 1px solid #EEF2F8; font-size: 13px; text-align: left; }
+        th { font-size: 11px; text-transform: uppercase; color: var(--muted); }
+        tbody tr:last-child td { border-bottom: none; }
+
+        .status-pill { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
+        .st-Hadir { background: var(--green-bg); color: var(--green-text); }
+        .st-Terlambat { background: var(--amber-bg); color: var(--amber-text); }
+        .st-Izin, .st-Sakit { background: var(--indigo-bg); color: var(--indigo-text); }
+        .st-Alfa { background: var(--red-bg); color: var(--red-text); }
+
+        .status-select { height: 34px; border: 1px solid var(--border); border-radius: 9px; padding: 0 8px; font-family: inherit; font-size: 12px; font-weight: 600; background: #fff; cursor: pointer; }
+        .note-foot { margin-top: 14px; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+        .btn-save { background: var(--blue); color: #fff; border: none; padding: 9px 16px; border-radius: 10px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-icon">S</div>
+            <div>
+                <div class="brand-name">SIHADIR</div>
+                <div class="brand-subtitle">SMART ATTENDANCE SYSTEM</div>
+            </div>
+        </div>
+        <nav class="nav-links">
+            <a href="rekapitulasi.html" class="nav-link">Rekapitulasi</a>
+            <a href="riwayat-harian.html" class="nav-link active">Absensi Harian</a>
+        </nav>
+        <a href="index.html" class="btn-logout">Keluar</a>
+    </header>
+
+    <main class="container">
+        <div class="page-header">
+            <div>
+                <h1>Absensi Harian</h1>
+                <p>Simulasi pencatatan kehadiran harian — perubahan status otomatis tersimpan di browser.</p>
+            </div>
+            <button type="button" class="btn-save" id="btnResetDaily">Reset Status Hari Ini</button>
+        </div>
+
+        <section class="card">
+            <div class="controls">
+                <input type="text" id="dailySearch" class="input" placeholder="Cari nama atau unit...">
+                <select id="dailyRole" class="select">
+                    <option value="semua">Semua Kategori</option>
+                    <option value="Siswa">Siswa</option>
+                    <option value="Guru">Guru</option>
+                </select>
+                <select id="dailyStatus" class="select">
+                    <option value="semua">Semua Status</option>
+                    <option value="Hadir">Hadir</option>
+                    <option value="Terlambat">Terlambat</option>
+                    <option value="Izin">Izin</option>
+                    <option value="Sakit">Sakit</option>
+                    <option value="Alfa">Alfa</option>
+                </select>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Nama</th>
+                            <th>Kategori</th>
+                            <th>Unit</th>
+                            <th>Jam Masuk</th>
+                            <th>Status</th>
+                            <th>Ubah Cepat</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dailyBody"></tbody>
+                </table>
+            </div>
+
+            <div class="note-foot">
+                <span id="dailySummary">0 orang terdata</span>
+                <span>Tersimpan di localStorage (<code>sihadir_daily_v1</code>)</span>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const DAILY_KEY = 'sihadir_daily_v1';
+        const DEFAULT_DAILY = [
+            { id: '1', name: 'Ahmad Fauzi', role: 'Siswa', unit: 'XII RPL 1', time: '06:52', status: 'Hadir' },
+            { id: '2', name: 'Nabila Putri Rahma', role: 'Siswa', unit: 'XII RPL 1', time: '06:48', status: 'Hadir' },
+            { id: '3', name: 'Dimas Pratama', role: 'Siswa', unit: 'XII RPL 2', time: '07:18', status: 'Terlambat' },
+            { id: '4', name: 'Siti Aisyah', role: 'Siswa', unit: 'XI TKJ 1', time: '-', status: 'Izin' },
+            { id: '5', name: 'Budi Santoso, S.Kom.', role: 'Guru', unit: 'Guru Produktif', time: '06:40', status: 'Hadir' },
+            { id: '6', name: 'Ratna Dewi, M.Pd.', role: 'Guru', unit: 'Guru Umum', time: '06:55', status: 'Hadir' },
+            { id: '7', name: 'Hendra Wijaya, S.T.', role: 'Guru', unit: 'Guru Produktif', time: '-', status: 'Sakit' }
+        ];
+
+        function loadDaily() {
+            try {
+                const raw = localStorage.getItem(DAILY_KEY);
+                return raw ? JSON.parse(raw) : structuredClone(DEFAULT_DAILY);
+            } catch {
+                return structuredClone(DEFAULT_DAILY);
+            }
+        }
+
+        let dailyData = loadDaily();
+        const body = document.getElementById('dailyBody');
+        const q = document.getElementById('dailySearch');
+        const r = document.getElementById('dailyRole');
+        const s = document.getElementById('dailyStatus');
+
+        function renderDaily() {
+            const kw = q.value.trim().toLowerCase();
+            const filtered = dailyData.filter(d =>
+                (r.value === 'semua' || d.role === r.value) &&
+                (s.value === 'semua' || d.status === s.value) &&
+                (d.name.toLowerCase().includes(kw) || d.unit.toLowerCase().includes(kw))
+            );
+
+            body.innerHTML = filtered.map((d, i) => `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td><strong>${d.name}</strong></td>
+                    <td>${d.role}</td>
+                    <td>${d.unit}</td>
+                    <td>${d.time}</td>
+                    <td><span class="status-pill st-${d.status}">${d.status}</span></td>
+                    <td>
+                        <select class="status-select" data-id="${d.id}">
+                            ${['Hadir','Terlambat','Izin','Sakit','Alfa'].map(st => `<option value="${st}" ${d.status===st?'selected':''}>${st}</option>`).join('')}
+                        </select>
+                    </td>
+                </tr>
+            `).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:28px;">Tidak ada data.</td></tr>';
+
+            document.getElementById('dailySummary').textContent = `Menampilkan ${filtered.length} dari ${dailyData.length} orang`;
+        }
+
+        body.addEventListener('change', e => {
+            const sel = e.target.closest('.status-select');
+            if (!sel) return;
+            const item = dailyData.find(d => d.id === sel.dataset.id);
+            if (!item) return;
+            item.status = sel.value;
+            item.time = (sel.value === 'Izin' || sel.value === 'Sakit' || sel.value === 'Alfa') ? '-' : (item.time === '-' ? '07:00' : item.time);
+            localStorage.setItem(DAILY_KEY, JSON.stringify(dailyData));
+            renderDaily();
+        });
+
+        document.getElementById('btnResetDaily').addEventListener('click', () => {
+            dailyData = structuredClone(DEFAULT_DAILY);
+            localStorage.setItem(DAILY_KEY, JSON.stringify(dailyData));
+            renderDaily();
+        });
+
+        [q, r, s].forEach(el => { el.addEventListener('input', renderDaily); el.addEventListener('change', renderDaily); });
+        renderDaily();
+    </script>
+</body>
+</html>
