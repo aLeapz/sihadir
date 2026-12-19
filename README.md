@@ -17,7 +17,7 @@
 
 ---
 
-## Tim Pengembang (Kelompok 6 — IF703 Informatika PJJ S1)
+## Tim Pengembang (Kelompok 6 — Kelas IF703 — S1 PJJ Informatika)
 **Universitas Siber Asia — Proyek Perancangan & Pengembangan TIK (PPPTIK)**
 
 1. **Muhammad Alif Rido** (`230401010006`) — *Project Lead, Core Architecture & Backend Database*
