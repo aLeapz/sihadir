@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIHADIR - Batch Face Descriptor Generator</title>
+    <!-- GAS Proxy Bridge Adapter untuk Node.js -->
+    <script src="/gas-bridge.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/js/face-api.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-['Inter'] min-h-screen p-4 sm:p-8">
+    <div class="max-w-4xl mx-auto space-y-6">
+        <!-- Header -->
+        <div class="flex items-center justify-between border-b border-slate-800 pb-5">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 to-green-500 flex items-center justify-center text-white shadow-lg shadow-emerald-900/30">
+                    <i class="fas fa-face-smile text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">SIHADIR AI Batch Generator</h1>
+                    <p class="text-xs text-slate-400">Ekstraksi Otomatis Fitur Wajah (128-Point Descriptor) dari Foto Siswa</p>
+                </div>
+            </div>
+            <a href="/" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition flex items-center gap-2">
+                <i class="fas fa-arrow-left"></i> Kembali ke Dashboard
+            </a>
+        </div>
+
+        <!-- Control Card -->
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-slate-950/60 p-4 rounded-2xl border border-slate-800/80">
+                    <p class="text-[11px] text-slate-400 font-medium">Total Siswa Terdaftar</p>
+                    <h3 id="statTotal" class="text-2xl font-bold text-white mt-1">--</h3>
+                </div>
+                <div class="bg-slate-950/60 p-4 rounded-2xl border border-slate-800/80">
+                    <p class="text-[11px] text-slate-400 font-medium">Sudah Punya Biometrik</p>
+                    <h3 id="statHaveDesc" class="text-2xl font-bold text-emerald-400 mt-1">--</h3>
+                </div>
+                <div class="bg-slate-950/60 p-4 rounded-2xl border border-slate-800/80">
+                    <p class="text-[11px] text-slate-400 font-medium">Perlu Diekstrak</p>
+                    <h3 id="statNeedDesc" class="text-2xl font-bold text-amber-400 mt-1">--</h3>
+                </div>
+            </div>
+
+            <!-- Action Button & Filter -->
+            <div class="flex flex-col sm:flex-row items-center gap-3 pt-2">
+                <button id="btnStartExtract" onclick="startBatchExtraction()"
+                    class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-green-700 hover:from-emerald-700 hover:to-green-800 text-white font-bold text-sm shadow-lg shadow-emerald-900/20 transition active:scale-95 flex items-center justify-center gap-2">
+                    <i class="fas fa-bolt"></i> Mulai Ekstraksi Otomatis
+                </button>
+                <button id="btnStopExtract" onclick="stopBatchExtraction()" disabled
+                    class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-slate-800 text-slate-500 font-bold text-sm transition flex items-center justify-center gap-2 cursor-not-allowed">
+                    <i class="fas fa-stop"></i> Berhenti
+                </button>
+                <div id="statusIndicator" class="text-xs text-slate-400 ml-auto flex items-center gap-2">
+                    <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+                    <span id="statusText">Menunggu perintah...</span>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div id="progressWrap" class="space-y-1.5 hidden">
+                <div class="flex justify-between text-xs font-semibold text-slate-300">
+                    <span id="progressLabel">Memproses...</span>
+                    <span id="progressPercent">0%</span>
+                </div>
+                <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                    <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-500 to-green-400 transition-all duration-200" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Processing Canvas & Detail -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Left: Current Image Preview with Landmark Mesh -->
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl flex flex-col items-center">
+                <h3 class="text-xs font-bold text-slate-300 mb-3 uppercase tracking-wider flex items-center gap-2">
+                    <i class="fas fa-eye text-emerald-400"></i> Live Landmark Detection
+                </h3>
+                <div class="relative w-48 h-56 bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 flex items-center justify-center">
+                    <img id="previewImg" class="w-full h-full object-cover hidden" crossorigin="anonymous" />
+                    <canvas id="previewCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+                    <div id="previewPlaceholder" class="text-center text-slate-600 text-xs p-4">
+                        <i class="fas fa-image text-3xl mb-2 opacity-40"></i>
+                        <p>Preview foto akan tampil di sini saat ekstraksi</p>
+                    </div>
+                </div>
+                <div class="mt-4 text-center w-full">
+                    <p id="previewName" class="text-xs font-bold text-slate-200 truncate">-</p>
+                    <p id="previewNisn" class="text-[10px] text-slate-500 font-mono mt-0.5">-</p>
+                </div>
+            </div>
+
+            <!-- Right: Log Table -->
+            <div class="md:col-span-2 bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+                        <i class="fas fa-list-check text-emerald-400"></i> Log Riwayat Ekstraksi
+                    </h3>
+                    <span id="logCount" class="text-[10px] text-slate-500">0 entri</span>
+                </div>
+                <div class="flex-1 overflow-y-auto max-h-72 space-y-2 pr-1 font-mono text-xs" id="logContainer">
+                    <div class="text-center py-12 text-slate-600 italic">
+                        Belum ada aktivitas ekstraksi. Klik tombol "Mulai Ekstraksi" di atas.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isExtracting = false;
+        let studentsList = [];
+        let modelsLoaded = false;
+
+        async function init() {
+            // Proteksi: Khusus Role Admin
+            const sessRaw = localStorage.getItem('absensiAppSession');
+            let session = null;
+            try { session = JSON.parse(sessRaw); } catch(e){}
+            if (!session || session.role !== 'admin') {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Akses Ditolak',
+                    text: 'Halaman AI Batch Generator ini khusus untuk hak akses Administrator.',
+                    confirmButtonColor: '#059669'
+                }).then(() => {
+                    window.location.href = '/';
+                });
+                return;
+            }
+
+            // Muat model face-api
+            try {
+                document.getElementById('statusText').textContent = 'Memuat model AI face-api...';
+                await Promise.all([
+                    faceapi.nets.tinyFaceDetector.loadFromUri('/models'),
+                    faceapi.nets.faceLandmark68TinyNet.loadFromUri('/models'),
+                    faceapi.nets.faceRecognitionNet.loadFromUri('/models')
+                ]);
+                modelsLoaded = true;
+                document.getElementById('statusText').textContent = 'Model AI siap.';
+                document.getElementById('statusDot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+            } catch (e) {
+                console.error(e);
+                document.getElementById('statusText').textContent = 'Gagal memuat model: ' + e.message;
+                document.getElementById('statusDot').className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+                return;
+            }
+
+            // Ambil daftar siswa dari database
+            loadStudentsData();
+        }
+
+        function loadStudentsData() {
+            google.script.run
+                .withSuccessHandler(res => {
+                    if (res && res.data) {
+                        studentsList = res.data;
+                        updateStats();
+                    }
+                })
+                .getSiswaList();
+        }
+
+        function updateStats() {
+            const total = studentsList.length;
+            const haveDesc = studentsList.filter(s => s.face_descriptor && s.face_descriptor.length > 50).length;
+            const needDesc = studentsList.filter(s => s.foto_url && (!s.face_descriptor || s.face_descriptor.length < 50)).length;
+
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statHaveDesc').textContent = haveDesc;
+            document.getElementById('statNeedDesc').textContent = needDesc;
+        }
+
+        async function startBatchExtraction() {
+            if (!modelsLoaded) {
+                Swal.fire('Error', 'Model AI belum selesai dimuat.', 'error');
+                return;
+            }
+
+            const candidates = studentsList.filter(s => s.foto_url);
+            if (candidates.length === 0) {
+                Swal.fire('Info', 'Tidak ada siswa yang memiliki foto profil di database.', 'info');
+                return;
+            }
+
+            isExtracting = true;
+            document.getElementById('btnStartExtract').disabled = true;
+            document.getElementById('btnStartExtract').className = 'w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-slate-800 text-slate-500 font-bold text-sm cursor-not-allowed flex items-center justify-center gap-2';
+            
+            const btnStop = document.getElementById('btnStopExtract');
+            btnStop.disabled = false;
+            btnStop.className = 'w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-lg shadow-rose-900/20 transition active:scale-95 flex items-center justify-center gap-2';
+
+            document.getElementById('progressWrap').classList.remove('hidden');
+            const logContainer = document.getElementById('logContainer');
+            logContainer.innerHTML = '';
+
+            let processed = 0;
+            let successCount = 0;
+
+            for (let i = 0; i < candidates.length; i++) {
+                if (!isExtracting) break;
+
+                const s = candidates[i];
+                processed++;
+                const pct = Math.round((processed / candidates.length) * 100);
+                document.getElementById('progressBar').style.width = pct + '%';
+                document.getElementById('progressPercent').textContent = pct + '%';
+                document.getElementById('progressLabel').textContent = `Memproses (${processed}/${candidates.length}): ${s.nama}`;
+
+                document.getElementById('previewName').textContent = s.nama;
+                document.getElementById('previewNisn').textContent = `NISN: ${s.nisn} - ${s.kelas}`;
+
+                const img = document.getElementById('previewImg');
+                img.classList.remove('hidden');
+                document.getElementById('previewPlaceholder').classList.add('hidden');
+
+                try {
+                    await loadImage(img, s.foto_url);
+                    const canvas = document.getElementById('previewCanvas');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+
+                    const detection = await faceapi
+                        .detectSingleFace(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.4 }))
+                        .withFaceLandmarks(true)
+                        .withFaceDescriptor();
+
+                    const ctx = canvas.getContext('2d');
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                    if (detection) {
+                        faceapi.draw.drawFaceLandmarks(canvas, detection);
+                        const descriptorArray = Array.from(detection.descriptor);
+
+                        // Simpan descriptor ke database
+                        await saveDescriptorToDb(s.nisn, descriptorArray);
+                        s.face_descriptor = JSON.stringify(descriptorArray);
+                        successCount++;
+                        addLog('success', s.nisn, s.nama, '✅ 128-Point Descriptor Berhasil Diekstrak & Disimpan');
+                    } else {
+                        addLog('warning', s.nisn, s.nama, '⚠️ Wajah tidak terdeteksi pada foto ini');
+                    }
+                } catch (err) {
+                    addLog('error', s.nisn, s.nama, '❌ Gagal: ' + err.message);
+                }
+
+                updateStats();
+                // Delay 50ms agar browser tetap responsif
+                await new Promise(r => setTimeout(r, 50));
+            }
+
+            isExtracting = false;
+            btnStop.disabled = true;
+            btnStop.className = 'w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-slate-800 text-slate-500 font-bold text-sm cursor-not-allowed flex items-center justify-center gap-2';
+            document.getElementById('btnStartExtract').disabled = false;
+            document.getElementById('btnStartExtract').className = 'w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-green-700 hover:from-emerald-700 hover:to-green-800 text-white font-bold text-sm shadow-lg shadow-emerald-900/20 transition active:scale-95 flex items-center justify-center gap-2';
+
+            Swal.fire({
+                icon: 'success',
+                title: 'Ekstraksi Selesai!',
+                text: `Selesai memproses ${processed} siswa. Berhasil menghasilkan ${successCount} data biometrik wajah.`,
+                confirmButtonColor: '#059669'
+            });
+        }
+
+        function stopBatchExtraction() {
+            isExtracting = false;
+            document.getElementById('statusText').textContent = 'Dihentikan oleh pengguna.';
+        }
+
+        function loadImage(imgEl, src) {
+            return new Promise((resolve, reject) => {
+                imgEl.onload = () => resolve();
+                imgEl.onerror = () => reject(new Error('Gagal memuat file foto'));
+                imgEl.src = src;
+            });
+        }
+
+        function saveDescriptorToDb(nisn, descriptorArray) {
+            return new Promise((resolve) => {
+                google.script.run
+                    .withSuccessHandler(res => resolve(res))
+                    .withFailureHandler(err => resolve({ success: false, message: err.message }))
+                    .saveFaceDescriptor('admin_batch_token', nisn, descriptorArray);
+            });
+        }
+
+        function addLog(type, nisn, nama, msg) {
+            const container = document.getElementById('logContainer');
+            const row = document.createElement('div');
+            let color = 'text-slate-300 bg-slate-950/40 border-slate-800/80';
+            if (type === 'success') color = 'text-emerald-300 bg-emerald-950/20 border-emerald-900/40';
+            if (type === 'warning') color = 'text-amber-300 bg-amber-950/20 border-amber-900/40';
+            if (type === 'error') color = 'text-rose-300 bg-rose-950/20 border-rose-900/40';
+
+            row.className = `p-2.5 rounded-xl border flex items-center justify-between gap-3 ${color}`;
+            row.innerHTML = `
+                <div class="truncate">
+                    <span class="font-bold">[${nisn}]</span>
+                    <span class="text-slate-400 ml-1 truncate">${nama}</span>
+                </div>
+                <span class="text-[11px] flex-shrink-0 font-medium">${msg}</span>
+            `;
+            container.insertBefore(row, container.firstChild);
+
+            const countEl = document.getElementById('logCount');
+            if (countEl) countEl.textContent = container.children.length + ' entri';
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
+
