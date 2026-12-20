@@ -20,10 +20,9 @@
 ## Tim Pengembang (Kelompok 6 — Kelas IF703 — S1 PJJ Informatika)
 **Universitas Siber Asia — Proyek Perancangan & Pengembangan TIK (PPPTIK)**
 
-1. **Muhammad Alif Rido** (`230401010006`) — *Project Lead, Core Architecture & Backend Database*
+1. **Muhammad Alif Rido** (`230401010006`) — *Project Lead, Core Architecture, Backend Database & AI Biometric Engineer*
 2. **M Fahrur Rohman** (`230401010306`) — *QR Code Scanner Engineer*
 3. **Muhammad Gigin Febriano** (`250401020009`) — *Geolocation & Geofencing Engineer*
-4. **Hamidah Wulandari** (`250401020176`) — *AI Biometric Engineer*
 5. **Budi Septian** (`230401010111`) — *Frontend UI/UX & Rekapitulasi*
 
 ---
